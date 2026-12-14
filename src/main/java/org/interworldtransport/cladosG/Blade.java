@@ -181,10 +181,15 @@ public class Blade implements CanonicalBlade, Comparable<Blade> {
 
 	/**
 	 * bitKey is the base-2 representation of the blade's generators.
-	 * <br>
+	 * <br><br>
 	 * For example... a blade using E2 will have +2 added to the bitKey because the
 	 * ordinal for E2 is 2 and the key builder method adds (1<<(E2.ord -1)) for this
 	 * generator. For E5 (ord=5) bitKey picks up a contribution of 2^4.
+	 * <br><br>
+	 * This bitKey is also the internal representation of genSet (the enumerated 
+	 * generators) since the Generator Enum class has less than 64 elements in it.
+	 * We could use genSet's long bitmask to replace bitKey, but it isn't visible
+	 * and would break if someone ever tries more than 64 generators some day.
 	 */
 	private int bitKey = 0;
 
@@ -197,9 +202,8 @@ public class Blade implements CanonicalBlade, Comparable<Blade> {
 	private EnumSet<Generator> genSet;
 
 	/**
-	 * This is the old key representing the blade that is sure to increase in a way
-	 * that ensures the correct sort order in comparisons between blades. This
-	 * sorting happens most often when constructing a basis.
+	 * This is the sorting key representing the blade that is sure to increase in a way
+	 * that sorts blades into grades. This happens most often when constructing a basis.
 	 * <br><br>
 	 * The bitKey can also be used but k-blades that use the same generators from
 	 * different spaces with different sized pscalars will have the same key. 

@@ -9,10 +9,9 @@ import org.interworldtransport.cladosGExceptions.BadSignatureException;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-//import org.openjdk.jol.info.ClassLayout;
 import org.openjdk.jol.info.GraphLayout;
 
-class GeometryInfrastructureSizeTests {
+class GeometryInfrastructureSizeReports {
 
     @Nested
     class reportAlgebraSizes {
@@ -69,7 +68,7 @@ class GeometryInfrastructureSizeTests {
             d0 = GBuilder.createAlgebra(p0, "", "", "++++++++++++");
             deepSize = GraphLayout.parseInstance(d0).totalSize();
             System.out.println("algebra|EC| " + deepSize + " \\| ");
-            /*
+            
             d0 = GBuilder.createAlgebra(p0, "", "", "+++++++++++++");
             deepSize = GraphLayout.parseInstance(d0).totalSize();
             System.out.println("algebra|ED| " + deepSize + " \\| ");
@@ -77,11 +76,11 @@ class GeometryInfrastructureSizeTests {
             d0 = GBuilder.createAlgebra(p0, "", "", "++++++++++++++");
             deepSize = GraphLayout.parseInstance(d0).totalSize();
             System.out.println("algebra|EE| " + deepSize + " \\| ");
-
+            
             d0 = GBuilder.createAlgebra(p0, "", "", "+++++++++++++++");
             deepSize = GraphLayout.parseInstance(d0).totalSize();
             System.out.println("algebra|EF| " + deepSize + " \\| ");
-            */
+            
         }
     }
 
@@ -140,17 +139,17 @@ class GeometryInfrastructureSizeTests {
             deepSize = GraphLayout.parseInstance(c0).totalSize();
             System.out.println("GP|EC| " + deepSize + " \\| ");
             
-            //c0 = GBuilder.createGProduct("+++++++++++++");
-            //deepSize = GraphLayout.parseInstance(c0).totalSize();
-            //System.out.println("GP|ED| " + deepSize + " \\| ");
+            c0 = GBuilder.createGProduct("+++++++++++++");
+            deepSize = GraphLayout.parseInstance(c0).totalSize();
+            System.out.println("GP|ED| " + deepSize + " \\| ");
 
-            //c0 = GBuilder.createGProduct("++++++++++++++");
-            //deepSize = GraphLayout.parseInstance(c0).totalSize();
-            //System.out.println("GP|EE| " + deepSize + " \\| ");
+            c0 = GBuilder.createGProduct("++++++++++++++");
+            deepSize = GraphLayout.parseInstance(c0).totalSize();
+            System.out.println("GP|EE| " + deepSize + " \\| ");
 
-            //c0 = GBuilder.createGProduct("+++++++++++++++");
-            //deepSize = GraphLayout.parseInstance(c0).totalSize();
-            //System.out.println("GP|EF| " + deepSize + " \\| ");
+            c0 = GBuilder.createGProduct("+++++++++++++++");
+            deepSize = GraphLayout.parseInstance(c0).totalSize();
+            System.out.println("GP|EF| " + deepSize + " \\| ");
             
             
             //System.out.println("--- Analysis of Blade object layout (Shallow) ---");
@@ -229,9 +228,9 @@ class GeometryInfrastructureSizeTests {
             deepSize = GraphLayout.parseInstance(b0).totalSize();
             System.out.println("Basis|EE| " + deepSize + " \\| ");
 
-            b0 = Basis.using(Generator.EF);
-            deepSize = GraphLayout.parseInstance(b0).totalSize();
-            System.out.println("Basis|EF| " + deepSize + " \\| ");
+            //b0 = Basis.using(Generator.EF);
+            //deepSize = GraphLayout.parseInstance(b0).totalSize();
+            //System.out.println("Basis|EF| " + deepSize + " \\| ");
             
             
             //System.out.println("--- Analysis of Blade object layout (Shallow) ---");
@@ -331,11 +330,10 @@ class GeometryInfrastructureSizeTests {
             deepSize = GraphLayout.parseInstance(ae).totalSize();
             System.out.println("Blade|EE| " + deepSize + " \\| ");
 
-            gstar.add(Generator.EF);
-            Blade af = new Blade(Generator.EF, gstar);
-            //System.out.println(GExporter.toXMLOrdString(af, ""));
-            deepSize = GraphLayout.parseInstance(af).totalSize();
-            System.out.println("Blade|EF| " + deepSize + " \\| ");
+            //gstar.add(Generator.EF);
+            //Blade af = new Blade(Generator.EF, gstar);
+            //deepSize = GraphLayout.parseInstance(af).totalSize();
+            //System.out.println("Blade|EF| " + deepSize + " \\| ");
 
             //System.out.println("--- Analysis of Blade object layout (Shallow) ---");
             //System.out.println(ClassLayout.parseInstance(a0).toPrintable());

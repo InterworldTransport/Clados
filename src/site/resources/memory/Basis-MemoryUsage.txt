@@ -1,0 +1,60 @@
+org.interworldtransport.cladosG.Basis object internals:	(The Basis - Header)
+OFF  SZ                  TYPE DESCRIPTION               VALUE
+  0   8                       (object header: mark)     0x0000000000000001 (non-biasable; age: 0)
+  8   4                       (object header: class)    0x0012f8d8
+ 12   1                  byte Basis.gradeCount          2
+ 13   3                       (alignment/padding gap)   
+ 16   4   java.util.ArrayList Basis.bladeList           (object)
+ 20   4   java.util.ArrayList Basis.gradeList           (object)
+ 24   4     java.util.TreeMap Basis.keyIndexMap         (object)
+ 28   4      java.lang.String Basis.uuid                (object)
+Instance size: 32 bytes
+Space losses: 3 bytes internal + 0 bytes external = 3 bytes total
+
+java.util.ArrayList object internals: 			(The BladeList}
+OFF  SZ                 TYPE DESCRIPTION               VALUE
+  0   8                      (object header: mark)     0x0000000000000001 (non-biasable; age: 0)
+  8   4                      (object header: class)    0x0004d6b8
+ 12   4                  int AbstractList.modCount     2
+ 16   4                  int ArrayList.size            2
+ 20   4   java.lang.Object[] ArrayList.elementData     [(object), (object)]
+Instance size: 24 bytes
+Space losses: 0 bytes internal + 0 bytes external = 0 bytes total
+
+java.util.ArrayList object internals:			(The Grade List)
+OFF  SZ                 TYPE DESCRIPTION               VALUE
+  0   8                      (object header: mark)     0x0000000000000001 (non-biasable; age: 0)
+  8   4                      (object header: class)    0x0004d6b8
+ 12   4                  int AbstractList.modCount     2
+ 16   4                  int ArrayList.size            2
+ 20   4   java.lang.Object[] ArrayList.elementData     [0, 1]
+Instance size: 24 bytes
+Space losses: 0 bytes internal + 0 bytes external = 0 bytes total
+
+java.util.TreeMap object internals:			(The Long Key - Basis Index Map)
+OFF  SZ                         TYPE DESCRIPTION               VALUE
+  0   8                              (object header: mark)     0x0000000000000001 (non-biasable; age: 0)
+  8   4                              (object header: class)    0x000fa518
+ 12   4                java.util.Set AbstractMap.keySet        null
+ 16   4         java.util.Collection AbstractMap.values        null
+ 20   4         java.util.Comparator TreeMap.comparator        null
+ 24   4      java.util.TreeMap.Entry TreeMap.root              (object)
+ 28   4   java.util.TreeMap.EntrySet TreeMap.entrySet          null
+ 32   4     java.util.TreeMap.KeySet TreeMap.navigableKeySet   null
+ 36   4       java.util.NavigableMap TreeMap.descendingMap     null
+ 40   4                          int TreeMap.size              2
+ 44   4                          int TreeMap.modCount          2
+Instance size: 48 bytes
+Space losses: 0 bytes internal + 0 bytes external = 0 bytes total
+
+java.lang.String object internals:			(The Basis UUID)
+OFF  SZ      TYPE DESCRIPTION               VALUE
+  0   8           (object header: mark)     0x0000000000000001 (non-biasable; age: 0)
+  8   4           (object header: class)    0x00041410
+ 12   4       int String.hash               0
+ 16   1      byte String.coder              0
+ 17   1   boolean String.hashIsZero         false
+ 18   2           (alignment/padding gap)   
+ 20   4    byte[] String.value              [98, 55, 100, 56, 101, 49, 99, 51, 45, 97, 102, 54, 53, 45, 52, 56, 56, 102, 45, 56, 50, 55, 100, 45, 98, 53, 50, 57, 97, 101, 48, 99, 100, 49, 50, 99]
+Instance size: 24 bytes
+Space losses: 2 bytes internal + 0 bytes external = 2 bytes total

@@ -170,10 +170,10 @@ public final class Basis implements CanonicalBasis, Comparable<Basis> {
 	 * associated with an algebra. The list size is ALWAYS bladeCount which is
 	 * ALWAYS 2^(# of generators available). Also, the list is ALWAYS ordered such
 	 * that Blade keys ascend as one iterates along the list.
-	 * <br>
+	 * <br><br>
 	 * Every list entry is a blade. ArrayList DOES allow for null entries, but
 	 * methods in this class MUST prevent that from happening.
-	 * <br>
+	 * <br><br>
 	 * While modern lingo refers to this as the canonical basis, Ken Greider tended
 	 * to describe it as the EDDINGTON BASIS. The reason for that comes from the
 	 * physical interpretation which he felt traced to Eddington. Greider preferred
@@ -197,14 +197,14 @@ public final class Basis implements CanonicalBasis, Comparable<Basis> {
 	 * The difference from grade k to k+1 is binomial(GradeCount-1, k) =
 	 * (GradeCount-1)! / (k! * ((GradeCount-1)-k)!) GradeRange[j] is the first
 	 * position for a blade of grade j.
-	 * <br>
+	 * <br><br>
 	 * This list enables the CladosG library to avoid implementing a factorial
 	 * method to repeatedly calculate binomial coefficients. Construction of the
 	 * basis provides the information, so for the sake of efficiency they are 
 	 * stored here for later use.
-	 * <br>
+	 * <br><br>
 	 * The size of this list is always the same as the grade count.
-	 * <br>
+	 * <br><br>
 	 * grade 0: The first entry always points to the start as that is where the
 	 * first (and only) scalar blade is found.
 	 * <br>
@@ -217,28 +217,26 @@ public final class Basis implements CanonicalBasis, Comparable<Basis> {
 	 * <br>
 	 * All other entries in this list are calculated using a Blade's key.
 	 */
-	private final ArrayList<Integer> gradeList;
+	protected final ArrayList<Integer> gradeList;
 
 	/**
 	 * This map connects a Blade's internal key to its indexed location in the
 	 * basis. This map is what allows us to put the indexed position in the
 	 * multiplicaton table instead of the blade's key which is longer and would 
 	 * inflate the size of the Cayley table unnecessarily.
-	 * <br>
+	 * <br><br>
 	 * The index "1" always refers to the scalar (no generators blade) of the basis. 
 	 * The index 2^(p+q+r) always refers to the pscalar of the basis.
-	 * <br>
+	 * <br><br>
 	 * Nothing should be indexed at "0" because a "0" in the Cayley Table is used 
 	 * to refer to an outcome of products of degenerate generators.
 	 */
-	private final TreeMap<Long, Integer> keyIndexMap;
+	protected final TreeMap<Long, Integer> keyIndexMap;
 
 	/**
 	 * Unique string (hopefully) that provides a machine readable name more likely
 	 * to be unique. Used by apps that need more than the human readable name to
 	 * avoid duplicating objects unnecessarily.
-	 * <br>
-	 * 
 	 */
 	protected final String uuid;
 
@@ -247,7 +245,7 @@ public final class Basis implements CanonicalBasis, Comparable<Basis> {
 	 * parameter. It can be instantiated on its own for demonstration purposes, but
 	 * it has no awareness of the addition and multiplication operations in an
 	 * algebra, so all it does is show the basis.
-	 * <br>
+	 * <br><br>
 	 * @param pGens byte This is the number of generators that make up the basis
 	 */
 	public Basis(byte pGens) {
@@ -370,7 +368,7 @@ public final class Basis implements CanonicalBasis, Comparable<Basis> {
 	/**
 	 * Old-fashioned 'find' method that reports index location in the basis where a
 	 * Blade is found OR -1 if it wasn't found.
-	 * <br>
+	 * <br><br>
 	 * @param pIn Blade to be found
 	 * @return integer index pointing to element of a list containing the Blade OR
 	 *         -1 if the blade wasn't found.
@@ -388,7 +386,7 @@ public final class Basis implements CanonicalBasis, Comparable<Basis> {
 	/**
 	 * Return the number of independent blades in the basis. This is the same as the
 	 * linear dimension of an algebra that uses this basis.
-	 * <br>
+	 * <br><br>
 	 * @return int
 	 */
 	@Override
@@ -402,7 +400,7 @@ public final class Basis implements CanonicalBasis, Comparable<Basis> {
 	 * can be formed where the element count determines the type. Because the empty
 	 * set includes no generators, GradeCount will always be one more than the
 	 * number of generators.
-	 * <br>
+	 * <br><br>
 	 * @return byte
 	 */
 	@Override
@@ -413,7 +411,7 @@ public final class Basis implements CanonicalBasis, Comparable<Basis> {
 	/**
 	 * This method simply delivers the otherwise private grade range list. Useful
 	 * for testing purposes, but should be avoided as much as possible.
-	 * <br>
+	 * <br><br>
 	 * @return ArrayList of Integers A list of grades boxed as Integers.
 	 */
 	@Override
@@ -423,7 +421,7 @@ public final class Basis implements CanonicalBasis, Comparable<Basis> {
 
 	/**
 	 * Get an index to the first blade of grade specified by the parameter.
-	 * <br>
+	 * <br><br>
 	 * @param p1 byte This is for choosing which grade index range to return.
 	 * @return int Index within the basis where requested grade starts.
 	 */
@@ -436,10 +434,10 @@ public final class Basis implements CanonicalBasis, Comparable<Basis> {
 
 	/**
 	 * Return the long key for the blade at p1 in keyIndexMap.
-	 * <br>
+	 * <br><br>
 	 * There is no telling what blade is at the indexed location.
 	 * This just returns the key for it assuming it is there.
-	 * <br>
+	 * <br><br>
 	 * @param p1 int This is the desired key for the value p1 .
 	 * @return long
 	 */
@@ -457,7 +455,7 @@ public final class Basis implements CanonicalBasis, Comparable<Basis> {
 
 	/**
 	 * This is a special version of getGradeStart() that finds the highest grade.
-	 * <br>
+	 * <br><br>
 	 * @return int Index within the basis where pscalar grade starts.
 	 */
 	@Override
@@ -508,7 +506,7 @@ public final class Basis implements CanonicalBasis, Comparable<Basis> {
 	 * This is a validator detects blade out of range issues. If one tries to name a
 	 * blade by its index, it is always possible for the offered integer to be out
 	 * of range.
-	 * <br>
+	 * <br><br>
 	 * @param pIn Short representing the integer index of the blade
 	 * @return boolean True if parameter in the supported range [0, bladeCount]
 	 */
@@ -521,7 +519,7 @@ public final class Basis implements CanonicalBasis, Comparable<Basis> {
 	 * This is a validator detects grade out of range issues. If one tries to name a
 	 * grade by its index, it is always possible for the offered integer to be out
 	 * of range.
-	 * <br>
+	 * <br><br>
 	 * @param pIn int representing the integer index of the grade
 	 * @return boolean True if parameter in the supported range [0, bladeCount]
 	 */
