@@ -21,63 +21,37 @@ universe of generators.
 ----------------------
 Bases:
 
-org.interworldtransport.cladosG.Basis object internals:	(The Basis - Header)
-OFF  SZ                  TYPE DESCRIPTION               VALUE
-  0   8                       (object header: mark)     0x0000000000000001 (non-biasable; age: 0)
-  8   4                       (object header: class)    0x0012f8d8
- 12   1                  byte Basis.gradeCount          2
- 13   3                       (alignment/padding gap)   
- 16   4   java.util.ArrayList Basis.bladeList           (object)
- 20   4   java.util.ArrayList Basis.gradeList           (object)
- 24   4     java.util.TreeMap Basis.keyIndexMap         (object)
- 28   4      java.lang.String Basis.uuid                (object)
-Instance size: 32 bytes
-Space losses: 3 bytes internal + 0 bytes external = 3 bytes total
+A Basis has a 32 byte header where most of that footprint refers to other objects. One byte is used for the grade count and three more for a padding, but there
+is no way grade count will use that without exploding the number of generators and the long integer keys that Blades maintain for sorting purposes.
 
-java.util.ArrayList object internals: 			(The BladeList}
-OFF  SZ                 TYPE DESCRIPTION               VALUE
-  0   8                      (object header: mark)     0x0000000000000001 (non-biasable; age: 0)
-  8   4                      (object header: class)    0x0004d6b8
- 12   4                  int AbstractList.modCount     2
- 16   4                  int ArrayList.size            2
- 20   4   java.lang.Object[] ArrayList.elementData     [(object), (object)]
-Instance size: 24 bytes
-Space losses: 0 bytes internal + 0 bytes external = 0 bytes total
+  A 4 byte reference points at an ArrayList of Blades. The ArrayList had a header space of 24 bytes before counting the space occupied by the Blades in it which 
+  each occupy 64 bytes. Each generator added as a possible 1-Blade doubles the number of Blades in this list which adds 64 bytes * N where N is the previous blade count.
+  That makes the entire ArrayList near 4+64*2*N bytes in size where N is thee blade count.
 
-java.util.ArrayList object internals:			(The Grade List)
-OFF  SZ                 TYPE DESCRIPTION               VALUE
-  0   8                      (object header: mark)     0x0000000000000001 (non-biasable; age: 0)
-  8   4                      (object header: class)    0x0004d6b8
- 12   4                  int AbstractList.modCount     2
- 16   4                  int ArrayList.size            2
- 20   4   java.lang.Object[] ArrayList.elementData     [0, 1]
-Instance size: 24 bytes
-Space losses: 0 bytes internal + 0 bytes external = 0 bytes total
+  A 4 byte reference points at another ArrayList of Integers. The ArrayList has a header space of 24 bytes before counting the Integer objects in it (which each occupy 
+  a 12 byte header and a 4 byte value for 16 bytes) and the integer index at 4 bytes. Each generator added as a possible 1-Blade adds 16+4 = 20 bytes to this list.
+  That makes the entire ArrayList near 24+20*G bytes in size where G is the grade count.
 
-java.util.TreeMap object internals:			(The Long Key - Basis Index Map)
-OFF  SZ                         TYPE DESCRIPTION               VALUE
-  0   8                              (object header: mark)     0x0000000000000001 (non-biasable; age: 0)
-  8   4                              (object header: class)    0x000fa518
- 12   4                java.util.Set AbstractMap.keySet        null
- 16   4         java.util.Collection AbstractMap.values        null
- 20   4         java.util.Comparator TreeMap.comparator        null
- 24   4      java.util.TreeMap.Entry TreeMap.root              (object)
- 28   4   java.util.TreeMap.EntrySet TreeMap.entrySet          null
- 32   4     java.util.TreeMap.KeySet TreeMap.navigableKeySet   null
- 36   4       java.util.NavigableMap TreeMap.descendingMap     null
- 40   4                          int TreeMap.size              2
- 44   4                          int TreeMap.modCount          2
-Instance size: 48 bytes
-Space losses: 0 bytes internal + 0 bytes external = 0 bytes total
+  A 4 byte reference points at a TreeMap of Longs and Integers. The TreeMap has a header space of 48 bytes and each node adds 40 + 24 (for the Long) + 16 (for the Integer)
+  giving a total near 48+80*N bytes in size where N is the blade count.
 
-java.lang.String object internals:			(The Basis UUID)
-OFF  SZ      TYPE DESCRIPTION               VALUE
-  0   8           (object header: mark)     0x0000000000000001 (non-biasable; age: 0)
-  8   4           (object header: class)    0x00041410
- 12   4       int String.hash               0
- 16   1      byte String.coder              0
- 17   1   boolean String.hashIsZero         false
- 18   2           (alignment/padding gap)   
- 20   4    byte[] String.value              [98, 55, 100, 56, 101, 49, 99, 51, 45, 97, 102, 54, 53, 45, 52, 56, 56, 102, 45, 56, 50, 55, 100, 45, 98, 53, 50, 57, 97, 101, 48, 99, 100, 49, 50, 99]
-Instance size: 24 bytes
-Space losses: 2 bytes internal + 0 bytes external = 2 bytes total
+  A 4 byte reference points to a UUID string that occupies about 80 bytes.
+
+Size Summary:                                   N = number of blades    
+                                                G = number of grades
+
+Basis object itself	                              32 B
+UUID String plus its 36-byte backing array	      80 B
+bladeList: ArrayList plus backing Object[N] array	24 + align8(16 + 4*N) B
+N Blade objects	                                  32*N B
+Each Blade’s EnumSet object	                      32*N B
+Shared Generator universe	                        ~2,928 B once*
+gradeList: ArrayList plus backing Object[G] array	24 + align8(16 + 4*G) B
+gradeList’s boxed Integer elements	              Up to 16*G B extra
+keyIndexMap w/ nodes & boxed keys/values	        48 + 80N B
+
+Which adds up to:    (3,152 + 148*N + align8(16 + 4*G) + up to 16*G) bytes
+
+For the 15-generator maximum (N = 32,768, G = 16), that’s about 4.63 MiB. 
+[The GraphLayout test reports 4,853,104 bytes. Decent match.]
+This estimate excludes temporary objects used while constructing the Basis—most notably the TreeSet—because they aren’t reachable from the completed Basis.

@@ -217,7 +217,7 @@ public final class Basis implements CanonicalBasis, Comparable<Basis> {
 	 * <br>
 	 * All other entries in this list are calculated using a Blade's key.
 	 */
-	protected final ArrayList<Integer> gradeList;
+	private final ArrayList<Integer> gradeList;
 
 	/**
 	 * This map connects a Blade's internal key to its indexed location in the
@@ -231,7 +231,7 @@ public final class Basis implements CanonicalBasis, Comparable<Basis> {
 	 * Nothing should be indexed at "0" because a "0" in the Cayley Table is used 
 	 * to refer to an outcome of products of degenerate generators.
 	 */
-	protected final TreeMap<Long, Integer> keyIndexMap;
+	private final TreeMap<Long, Integer> keyIndexMap;
 
 	/**
 	 * Unique string (hopefully) that provides a machine readable name more likely
@@ -270,12 +270,12 @@ public final class Basis implements CanonicalBasis, Comparable<Basis> {
 			
 			switch (pGen.ord) {													//Now build the bladeList
 				case 1 -> {
-					bladeList.add(Blade.createScalarBlade(Generator.E1));		//One generator is easier
-					gradeList.add(Integer.valueOf(0));						//to set up manually rather
-					keyIndexMap.put(0L, 1);							//than use loops.
+					bladeList.add(Blade.createScalarBlade(Generator.E1));		//For one generator it is easier to unroll the set up
+					gradeList.add(Integer.valueOf(0));						//rather than use loops.
+					keyIndexMap.put(Long.valueOf(0L), Integer.valueOf(1));
 					bladeList.add(Blade.createPScalarBlade(Generator.E1));
 					gradeList.add(Integer.valueOf(1));
-					keyIndexMap.put(1L, 2);
+					keyIndexMap.put(Long.valueOf(1L), Integer.valueOf(2));
 					break;
 				}
 				default -> {													//Two or more generators -> use loops
@@ -283,34 +283,33 @@ public final class Basis implements CanonicalBasis, Comparable<Basis> {
 					TreeSet<Blade> sorted = new TreeSet<>(); 					//Natural order! This is how sort is avoided.
 					for (EnumSet<Generator> pG : powerSet(offer))				//Magic(!) creating every blade as a set
 						sorted.add(new Blade(pGen, pG)); 						//Adds in SORTED ORDER because... TreeSet
-					
-					sorted.iterator().forEachRemaining(blade -> { 				//Iterator works in ascending order causing
-						bladeList.add(blade); 									//bladeList to be in key ascending order
-						keyIndexMap.put(blade.key(), 							//as blades are added to key map.
+																				//The magic is in Blade's compareTo(Blade).
+					sorted.iterator().forEachRemaining(blade -> { 				//Iterator delivers in long key ascending order so
+						bladeList.add(blade); 									//bladeList IS LOADED IN THAT ORDER.
+						keyIndexMap.put(Long.valueOf(blade.key()), 				//key Index map links Blade's key to index position.
 										Integer.valueOf(bladeList.indexOf(blade) + 1));
 					});
 																				//Now build the gradeList
 					gradeList.add(Integer.valueOf(0)); 						//First entry is 0-blade grade (scalar)
 					gradeList.add(Integer.valueOf(1)); 						//Second entry is 1-blade grade
-					IntStream.range(2, gradeCount - 1)			//IntStream handles 2-blade to pscalar-1
-						.forEachOrdered(i -> {gradeList.add(					//add starting indexes in order...
-							keyIndexMap.ceilingEntry(							//getting least key greater than or equal to
-									//Long.valueOf((long) Math.pow(gradeCount, i - 1))).getValue() - 1
-									pow(gradeCount, i - 1)).getValue() - 1		//a possible key slightly below or at the next grade
+					IntStream.range(2, gradeCount - 1)			//IntStream handles 2-blade to pscalar
+						.forEachOrdered(i -> {gradeList.add(					//add grade start indexes in order...
+							keyIndexMap.ceilingEntry(							//getting the least key greater than or equal to
+									pow(gradeCount, i - 1)).getValue() - 1		//a possible Long key slightly below or at the next grade.
 							);
-						}); 													//keyIndexMap links a blade's bladeKey to its bladeIndex 
-																				//Useful for the Cayley table which stores bladeIndex values.
+						}); 													//keyIndexMap links a blade's "long key" to its index in bladeList 
+																				//Use: Cayley table stores bladeList index & Blade does not.
 					gradeList.add(getBladeCount() - 1); 						//Last entry is pscalar grade
 				}
 			}
-		} else {
-			gradeCount = 1;
+		} else {																//This is the "no generators" option. Just scalars.
+			gradeCount = 1;														//It is easier to unroll the set up loops.
 			gradeList = new ArrayList<Integer>(gradeCount);
-			gradeList.add(Integer.valueOf(0));
+			gradeList.add(Integer.valueOf(0));								//Scalar start location. Defaults.
 			bladeList = new ArrayList<Blade>(1);
-			bladeList.add(Blade.createBlade((byte)0));
+			bladeList.add(Blade.createBlade((byte)0));							//One Blade with maxGen = 0. Just a scalar.
 			keyIndexMap = new TreeMap<>();
-			keyIndexMap.put(0L, 1);
+			keyIndexMap.put(Long.valueOf(0L), Integer.valueOf(1));		   //One link between a key and index.
 		}
 	}
 

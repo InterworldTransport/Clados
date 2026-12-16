@@ -429,7 +429,8 @@ public class Blade implements CanonicalBlade, Comparable<Blade> {
 	 * the sort order of blades in a basis, thus the streaming order for coefficients in a Scale.
 	 * <br><br>
 	 * This function is WHY Blades keep a Long key. The bit key suffices to distinguish blades, but not 
-	 * to sort them into grades in a basis.
+	 * to sort them into grades in a basis. This is the magic behind the Basis constructor using a
+	 * TreeSet to sort blades into a natural order. Without this method, that sort won't work.
 	 * <br><br>
 	 * @param pIn Blade to be compared to this one
 	 * @return int 	in {-1, 0, 1} depending on the size of the offered blade's long integer key relative 

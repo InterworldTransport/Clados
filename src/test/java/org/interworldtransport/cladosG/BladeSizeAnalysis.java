@@ -28,6 +28,9 @@ public class BladeSizeAnalysis {
 
     @Test
     void testBlade(){
+        a0 = Blade.createBlade((byte) 0);
+        System.out.println("0 | "+GraphLayout.parseInstance(a0).totalSize());
+
         a0 = Blade.createScalarBlade(Generator.E1); //Scalar blade will have an empty enumset.
         
         //System.out.print("0 | "+GraphLayout.parseInstance(a0).totalSize() + " | ");
