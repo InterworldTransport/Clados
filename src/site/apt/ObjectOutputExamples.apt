@@ -23,20 +23,19 @@ Object Ouputs - Using GExporter
 ** Blades
 
     Blades are mostly an array of generators expressed in comma separated strings or byte int's. Blade in cladosG also 
-    tracks two keys, though, so they also get exported. Blade's bit key is most likely familiar to geometric algebra 
-    developers. Blade's other key is a long int than can distiguish two equivalent blades belonging to bases with 
-    different sized pscalars.
+    tracks a bit key and an order key, so both are exported. The bit key represents the generator subset. The order key
+    is the zero-based grade-first, lexicographic position of the blade in the space defined by its maximum generator.
 
 +----------------------
 Generators can be exported as byte integers instead.
 
 XML
-<Blade key="81985529216486896" bitKey="0b111111111111111" generators="E1,E2,E3,E4,E5,E6,E7,E8,E9,EA,EB,EC,ED,EE,EF" />
+<Blade key="32767" bitKey="0b111111111111111" generators="E1,E2,E3,E4,E5,E6,E7,E8,E9,EA,EB,EC,ED,EE,EF" />
 ------
 JSON
 {
 "blade": {
-    "key": 81985529216486895, 
+    "key": 32767,
     "bitKey": "0b111111111111111",
     "generators": ["E1","E2","E3","E4","E5","E6","E7","E8","E9","EA","EB","EC","ED","EE","EF"]
     }
@@ -62,8 +61,8 @@ JSON
 	"sign": 1, 
 	"maxGrade": 3, 
 	"Blades": {
-		"blade": [ 	{"key": 27, "bitKey": "0b111", "generators": ["E1","E2","E3"]}, 
-				{"key": 6, "bitKey": "0b011", "generators": ["E1","E2"]} ]
+		"blade": [ 	{"key": 7, "bitKey": "0b111", "generators": ["E1","E2","E3"]},
+				{"key": 4, "bitKey": "0b011", "generators": ["E1","E2"]} ]
 		}
 	}
 }
@@ -72,8 +71,8 @@ JSON
 
 ** Bases
 
-    A Basis is mostly an array of Blades but stored as a list and sorted by Blade's key. The smallest key corresponds
-    to the scalar blade while the largest key indicates the pscalar blade.
+    A Basis is mostly an array of Blades but stored as a list and sorted by Blade's order key. Each key equals the
+    blade's zero-based list position; the scalar has key 0 and the pscalar has the largest key.
 
     Basis also tracks an array of list locations where blades of a particular grade are found. This is about cycle
     management because a lot of typical uses for multivectors do not populate all the grades equally. Rather than
@@ -82,7 +81,7 @@ JSON
     Finally, Basis also tracks a UUID to assist with memory management efforts that recognize that Basis has no signature 
     information. This makes every basis using the same number of generators internally identical suggesting references
     to bases stored in a cache would suffice in many problems. (Signature shows up in the geometric product class.)
-    This use of UUID may change in the near future, though, since the pscalar's key is smaller and should suffice.
+    This use of UUID may change in the near future, though, since the pscalar's key also identifies the basis size.
 
 +----------------------
 Generators can be exported as byte integers instead.
@@ -97,22 +96,22 @@ XML
 		<Grade rank="4" range="15-15" />
 	</Grades>
 	<Blades count="16">
-		<Blade key="0"   bitKey="0b0000" generators="           " />
-		<Blade key="1"   bitKey="0b0001" generators="E1         " />
-		<Blade key="2"   bitKey="0b0010" generators="   E2      " />
-		<Blade key="3"   bitKey="0b0100" generators="      E3   " />
-		<Blade key="4"   bitKey="0b1000" generators="         E4" />
-		<Blade key="7"   bitKey="0b0011" generators="E1,E2      " />
-		<Blade key="8"   bitKey="0b0101" generators="E1,   E3   " />
-		<Blade key="9"   bitKey="0b1001" generators="E1,      E4" />
-		<Blade key="13"  bitKey="0b0110" generators="   E2,E3   " />
-		<Blade key="14"  bitKey="0b1010" generators="   E2,   E4" />
-		<Blade key="19"  bitKey="0b1100" generators="      E3,E4" />
-		<Blade key="38"  bitKey="0b0111" generators="E1,E2,E3   " />
-		<Blade key="39"  bitKey="0b1011" generators="E1,E2,   E4" />
-		<Blade key="44"  bitKey="0b1101" generators="E1,   E3,E4" />
-		<Blade key="69"  bitKey="0b1110" generators="   E2,E3,E4" />
-		<Blade key="194" bitKey="0b1111" generators="E1,E2,E3,E4" />
+		<Blade key="0"  bitKey="0b0000" generators="           " />
+		<Blade key="1"  bitKey="0b0001" generators="E1         " />
+		<Blade key="2"  bitKey="0b0010" generators="   E2      " />
+		<Blade key="3"  bitKey="0b0100" generators="      E3   " />
+		<Blade key="4"  bitKey="0b1000" generators="         E4" />
+		<Blade key="5"  bitKey="0b0011" generators="E1,E2      " />
+		<Blade key="6"  bitKey="0b0101" generators="E1,   E3   " />
+		<Blade key="7"  bitKey="0b1001" generators="E1,      E4" />
+		<Blade key="8"  bitKey="0b0110" generators="   E2,E3   " />
+		<Blade key="9"  bitKey="0b1010" generators="   E2,   E4" />
+		<Blade key="10" bitKey="0b1100" generators="      E3,E4" />
+		<Blade key="11" bitKey="0b0111" generators="E1,E2,E3   " />
+		<Blade key="12" bitKey="0b1011" generators="E1,E2,   E4" />
+		<Blade key="13" bitKey="0b1101" generators="E1,   E3,E4" />
+		<Blade key="14" bitKey="0b1110" generators="   E2,E3,E4" />
+		<Blade key="15" bitKey="0b1111" generators="E1,E2,E3,E4" />
 	</Blades>
 </Basis>
 ------
@@ -130,22 +129,22 @@ JSON
 		}, 
 	"Blades": {
 		"count": 16, 
-		"blade": [ 	{"key": 0, "bitKey": "0b0000", "generators": []}, 
-				{"key": 1, "bitKey": "0b0001", "generators": ["E1"]}, 
-				{"key": 2, "bitKey": "0b0010", "generators": ["E2"]}, 
-				{"key": 3, "bitKey": "0b0100", "generators": ["E3"]}, 
-				{"key": 4, "bitKey": "0b1000", "generators": ["E4"]}, 
-				{"key": 7, "bitKey": "0b0011", "generators": ["E1","E2"]}, 
-				{"key": 8, "bitKey": "0b0101", "generators": ["E1","E3"]}, 
-				{"key": 9, "bitKey": "0b1001", "generators": ["E1","E4"]}, 
-				{"key": 13, "bitKey": "0b0110", "generators": ["E2","E3"]}, 
-				{"key": 14, "bitKey": "0b1010", "generators": ["E2","E4"]}, 
-				{"key": 19, "bitKey": "0b1100", "generators": ["E3","E4"]}, 
-				{"key": 38, "bitKey": "0b0111", "generators": ["E1","E2","E3"]}, 
-				{"key": 39, "bitKey": "0b1011", "generators": ["E1","E2","E4"]}, 
-				{"key": 44, "bitKey": "0b1101", "generators": ["E1","E3","E4"]}, 
-				{"key": 69, "bitKey": "0b1110", "generators": ["E2","E3","E4"]}, 
-				{"key": 194, "bitKey": "0b1111", "generators": ["E1","E2","E3","E4"]} ]
+		"blade": [ 	{"key": 0, "bitKey": "0b0000", "generators": []},
+				{"key": 1, "bitKey": "0b0001", "generators": ["E1"]},
+				{"key": 2, "bitKey": "0b0010", "generators": ["E2"]},
+				{"key": 3, "bitKey": "0b0100", "generators": ["E3"]},
+				{"key": 4, "bitKey": "0b1000", "generators": ["E4"]},
+				{"key": 5, "bitKey": "0b0011", "generators": ["E1","E2"]},
+				{"key": 6, "bitKey": "0b0101", "generators": ["E1","E3"]},
+				{"key": 7, "bitKey": "0b1001", "generators": ["E1","E4"]},
+				{"key": 8, "bitKey": "0b0110", "generators": ["E2","E3"]},
+				{"key": 9, "bitKey": "0b1010", "generators": ["E2","E4"]},
+				{"key": 10, "bitKey": "0b1100", "generators": ["E3","E4"]},
+				{"key": 11, "bitKey": "0b0111", "generators": ["E1","E2","E3"]},
+				{"key": 12, "bitKey": "0b1011", "generators": ["E1","E2","E4"]},
+				{"key": 13, "bitKey": "0b1101", "generators": ["E1","E3","E4"]},
+				{"key": 14, "bitKey": "0b1110", "generators": ["E2","E3","E4"]},
+				{"key": 15, "bitKey": "0b1111", "generators": ["E1","E2","E3","E4"]} ]
 		}
 	}
 }

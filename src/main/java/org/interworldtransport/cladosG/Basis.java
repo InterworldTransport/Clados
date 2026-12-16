@@ -29,11 +29,9 @@ import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.UUID;
 import java.util.stream.IntStream;
-import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
 import static org.interworldtransport.cladosG.CladosConstant.*;
@@ -58,22 +56,9 @@ import static org.interworldtransport.cladosG.CladosConstant.*;
  * immutable once constructed correctly. Same goes for the Blades contained in
  * the ArrayList.
  * <br><br>
- * Blade keys are now stored inside the Blades. There is no separate array for
- * them in the Basis. The primary use for keys is sorting the Blades and
- * detecting which blade is found at the head of the list for each grade. This
- * is useful when multiplying multivectors that are sparsely populated in terms
- * of their coefficients. The multiplication algorithm can skip over grades not
- * present in the multivector and skip potentially large blocks in the sums with
- * vanishing contributions. However, sparseness is detected using a
- * multivector's key and NOT a Blade's key. Once Blades are sorted into a basis,
- * blade keys are only used to name them in maps.
- * <br><br>
- * NOTE that Blade keys are currently kept as long integers. The key for a
- * pscalar in a 14 generator basis is 2234152501943160L. For 15 generator
- * algebras the key is 81985529216486896L. Long integers can't hold keys much
- * larger than that. At some point keys will shift to Java's BigInteger class
- * and impose another performance penalty. Not yet, though. Best practice would
- * be to avoid computations demanding heavy use of blade keys.
+ * Each Blade carries a zero-based order rank. The rank orders blades first by
+ * grade and then lexicographically by generator ordinal, which allows the Basis
+ * to derive both a blade's index and each grade's starting index without a map.
  * <br><br>
  * The data in this class is stored in objects instead of arrays of primitives.
  * This is intentional. Doing so allows a system to lay them out in memory in
@@ -92,13 +77,9 @@ import static org.interworldtransport.cladosG.CladosConstant.*;
  * CladosConstant class and recompile.
  * <br><br>
  * There IS a sort buried in the constructor for a Basis. After Blades are
- * generated using the private powerSet method, they are sorted on the 'natural
- * order'. Blades implement Comparable and use their keys for compareTo(). THAT
- * is why blade keys are now buried in Blade objects. Doing so enables one line
- * of code here to use Java's Collections class to decide what sorting algorithm
- * to use. That means this class no longer implements its own sort algorithm. It
- * is likely the developer community is much better at writing sort algorithms,
- * so this is recognition of that reality.
+ * generated using the private powerSet method, they are sorted by their order
+ * ranks. This preserves contiguous grades while making each rank equal to the
+ * blade's zero-based position in the completed Basis.
  * <br><br>
  * This class probably should be implemented as a Java enumeration. It might be
  * some day. The problem with that is construction time scales as O(N^2).
@@ -215,23 +196,10 @@ public final class Basis implements CanonicalBasis, Comparable<Basis> {
 	 * grade N: The last entry always points to the blade that represents the
 	 * pscalar in the basis.
 	 * <br>
-	 * All other entries in this list are calculated using a Blade's key.
+	 * All entries are calculated from binomial coefficients for the number of
+	 * generators in the basis.
 	 */
 	private final ArrayList<Integer> gradeList;
-
-	/**
-	 * This map connects a Blade's internal key to its indexed location in the
-	 * basis. This map is what allows us to put the indexed position in the
-	 * multiplicaton table instead of the blade's key which is longer and would 
-	 * inflate the size of the Cayley table unnecessarily.
-	 * <br><br>
-	 * The index "1" always refers to the scalar (no generators blade) of the basis. 
-	 * The index 2^(p+q+r) always refers to the pscalar of the basis.
-	 * <br><br>
-	 * Nothing should be indexed at "0" because a "0" in the Cayley Table is used 
-	 * to refer to an outcome of products of degenerate generators.
-	 */
-	private final TreeMap<Long, Integer> keyIndexMap;
 
 	/**
 	 * Unique string (hopefully) that provides a machine readable name more likely
@@ -266,16 +234,13 @@ public final class Basis implements CanonicalBasis, Comparable<Basis> {
 			gradeCount = (byte) (pGen.ord + 1);									//Initializing starts here
 			gradeList = new ArrayList<Integer>(gradeCount);						//Exactly as many entries as basis grades
 			bladeList = new ArrayList<Blade>(1 << pGen.ord);					//Exactly as many entries as 2^(gradeCount-1)
-			keyIndexMap = new TreeMap<>();										//Relates the two blade keys
 			
 			switch (pGen.ord) {													//Now build the bladeList
 				case 1 -> {
 					bladeList.add(Blade.createScalarBlade(Generator.E1));		//For one generator it is easier to unroll the set up
 					gradeList.add(Integer.valueOf(0));						//rather than use loops.
-					keyIndexMap.put(Long.valueOf(0L), Integer.valueOf(1));
 					bladeList.add(Blade.createPScalarBlade(Generator.E1));
 					gradeList.add(Integer.valueOf(1));
-					keyIndexMap.put(Long.valueOf(1L), Integer.valueOf(2));
 					break;
 				}
 				default -> {													//Two or more generators -> use loops
@@ -284,22 +249,12 @@ public final class Basis implements CanonicalBasis, Comparable<Basis> {
 					for (EnumSet<Generator> pG : powerSet(offer))				//Magic(!) creating every blade as a set
 						sorted.add(new Blade(pGen, pG)); 						//Adds in SORTED ORDER because... TreeSet
 																				//The magic is in Blade's compareTo(Blade).
-					sorted.iterator().forEachRemaining(blade -> { 				//Iterator delivers in long key ascending order so
-						bladeList.add(blade); 									//bladeList IS LOADED IN THAT ORDER.
-						keyIndexMap.put(Long.valueOf(blade.key()), 				//key Index map links Blade's key to index position.
-										Integer.valueOf(bladeList.indexOf(blade) + 1));
-					});
-																				//Now build the gradeList
-					gradeList.add(Integer.valueOf(0)); 						//First entry is 0-blade grade (scalar)
-					gradeList.add(Integer.valueOf(1)); 						//Second entry is 1-blade grade
-					IntStream.range(2, gradeCount - 1)			//IntStream handles 2-blade to pscalar
-						.forEachOrdered(i -> {gradeList.add(					//add grade start indexes in order...
-							keyIndexMap.ceilingEntry(							//getting the least key greater than or equal to
-									pow(gradeCount, i - 1)).getValue() - 1		//a possible Long key slightly below or at the next grade.
-							);
-						}); 													//keyIndexMap links a blade's "long key" to its index in bladeList 
-																				//Use: Cayley table stores bladeList index & Blade does not.
-					gradeList.add(getBladeCount() - 1); 						//Last entry is pscalar grade
+					bladeList.addAll(sorted);
+					int gradeStart = 0;
+					for (int grade = 0; grade < gradeCount; grade++) {
+						gradeList.add(gradeStart);
+						gradeStart += Blade.binomial(pGen.ord, grade);
+					}
 				}
 			}
 		} else {																//This is the "no generators" option. Just scalars.
@@ -308,8 +263,6 @@ public final class Basis implements CanonicalBasis, Comparable<Basis> {
 			gradeList.add(Integer.valueOf(0));								//Scalar start location. Defaults.
 			bladeList = new ArrayList<Blade>(1);
 			bladeList.add(Blade.createBlade((byte)0));							//One Blade with maxGen = 0. Just a scalar.
-			keyIndexMap = new TreeMap<>();
-			keyIndexMap.put(Long.valueOf(0L), Integer.valueOf(1));		   //One link between a key and index.
 		}
 	}
 
@@ -374,12 +327,14 @@ public final class Basis implements CanonicalBasis, Comparable<Basis> {
 	 */
 	@Override
 	public int find(Blade pIn) {
-		if (!(pIn == null)) {
-			Integer loc = keyIndexMap.get(pIn.key());
-			if (!(loc == null))
-				return loc.intValue();
-		}
-		return -1;
+		if (pIn == null)
+			return -1;
+
+		int generators = gradeCount - 1;
+		if ((pIn.bitKey() >>> generators) != 0)
+			return -1;
+
+		return Blade.orderRank(pIn.bitKey(), generators) + 1;
 	}
 
 	/**
@@ -432,16 +387,16 @@ public final class Basis implements CanonicalBasis, Comparable<Basis> {
 	}
 
 	/**
-	 * Return the long key for the blade at p1 in keyIndexMap.
+	 * Return the order rank for the blade at p1.
 	 * <br><br>
 	 * There is no telling what blade is at the indexed location.
-	 * This just returns the key for it assuming it is there.
+	 * This just returns its order rank if the index is valid.
 	 * <br><br>
-	 * @param p1 int This is the desired key for the value p1 .
-	 * @return long
+	 * @param p1 zero-based index of the blade in the basis
+	 * @return int
 	 */
 	@Override
-	public long getKey(int p1) {
+	public int getKey(int p1) {
 		if (this.validateBladeIndex(p1))
 			return bladeList.get(p1).key();
 		return -1;
@@ -488,7 +443,7 @@ public final class Basis implements CanonicalBasis, Comparable<Basis> {
 
 	@Override
 	public boolean hasBlade(Blade pB) {
-		return keyIndexMap.containsKey(pB.key());
+		return find(pB) > 0;
 	}
 
 	@Override
@@ -497,8 +452,8 @@ public final class Basis implements CanonicalBasis, Comparable<Basis> {
 	}
 
 	@Override
-	public LongStream keyStream() {
-		return bladeList.stream().mapToLong(blade -> blade.key());
+	public IntStream keyStream() {
+		return bladeList.stream().mapToInt(Blade::key);
 	}
 
 	/**

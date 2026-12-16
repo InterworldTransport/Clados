@@ -1,10 +1,10 @@
 XML
-<Blade key="81985529216486896" bitKey="0b111111111111111" generators="E1,E2,E3,E4,E5,E6,E7,E8,E9,EA,EB,EC,ED,EE,EF" />
+<Blade key="32767" bitKey="0b111111111111111" generators="E1,E2,E3,E4,E5,E6,E7,E8,E9,EA,EB,EC,ED,EE,EF" />
 
 JSON
 {
 "blade": {
-    "key": 81985529216486895, 
+    "key": 32767,
     "bitKey": "0b111111111111111",
     "generators": ["E1","E2","E3","E4","E5","E6","E7","E8","E9","EA","EB","EC","ED","EE","EF"]
     }

@@ -297,9 +297,8 @@ public final class Connection<D extends ProtoN & Field & Normalizable> implement
      * Get the Scale object associated with the blade in the outer layer of the map. 
      * <br><br>
      * Be aware that blades from outside algebra1 might be passed in here... AND SUCCEED. This can happen because blades are not
-     * aware of an algebra's signature. They aren't even aware of the algebra. What will cause a miss here happens when blades 
-     * from different sized algebras (p+q+r) are offered. A pscalar from a large algebra won't match any blade from a smaller 
-     * algebra because their long keys are unique. However, scalar blades in all bases WILL match.
+     * aware of an algebra's signature. They aren't even aware of the algebra. A blade matches when its generator mask fits
+     * within the connected basis; a pscalar from a larger algebra won't match a smaller basis, while a scalar blade matches all.
      * <br><br>
      * If it is necessary to prevent blades from outside algebra1 working here, the developer must do the check themselves by 
      * examinging the object from which they are deriving a blade reference.

@@ -97,19 +97,17 @@ public interface CanonicalBlade {
     public abstract Stream<?> generatorStream();
 
     /**
-	 * "Key" is a representation of a blade used by a comparator. All classes acting as blades
-     * must be able to return this key even if they don't store it internally.
+	 * "Key" is the zero-based grade-first, lexicographic rank of a blade. All classes
+     * acting as blades must be able to return this key even if they don't store it.
 	 * <br><br>
-	 * It is most likely that the "Key" will be the "Bit Key", but this interface doesn't 
-     * require that to be true. A Blades's comparator gets used to sort blades into a basis
-     * and Bit Key suffices, but there might be other requirements of the comparator that 
-     * Bit Key cannot serve. That's why this interface distinguishes Key from Bit Key.
+	 * The key is distinct from the bitKey because it includes grade ordering and
+     * generator-space ordering, not just the generator subset.
      * <br><br>
 	 * How a blade stores the Key (or if it even does) doesn't matter to the interface.
-     * What matters is being able to return a base-10 long integer representation of the key.
-     * @return long base-10 representation of the blade's key.
+     * What matters is being able to return an integer rank in the blade ordering.
+     * @return int zero-based position of the blade in its generator space.
 	 */
-	public abstract long key();
+	public abstract int key();
 
     /**
      * This method reports how many unique generators are in the set representing this blade. All classes

@@ -1,3 +1,5 @@
+Historical JOL dump from before Blade order ranks replaced the Basis key index map; this is not the current Basis layout.
+
 org.interworldtransport.cladosG.Basis object internals:	(The Basis - Header)
 OFF  SZ                  TYPE DESCRIPTION               VALUE
   0   8                       (object header: mark)     0x0000000000000001 (non-biasable; age: 0)

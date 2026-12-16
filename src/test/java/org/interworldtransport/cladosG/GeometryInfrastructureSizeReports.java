@@ -228,9 +228,9 @@ class GeometryInfrastructureSizeReports {
             deepSize = GraphLayout.parseInstance(b0).totalSize();
             System.out.println("Basis|EE| " + deepSize + " \\| ");
 
-            //b0 = Basis.using(Generator.EF);
-            //deepSize = GraphLayout.parseInstance(b0).totalSize();
-            //System.out.println("Basis|EF| " + deepSize + " \\| ");
+            b0 = Basis.using(Generator.EF);
+            deepSize = GraphLayout.parseInstance(b0).totalSize();
+            System.out.println("Basis|EF| " + deepSize + " \\| ");
             
             
             //System.out.println("--- Analysis of Blade object layout (Shallow) ---");
@@ -330,10 +330,10 @@ class GeometryInfrastructureSizeReports {
             deepSize = GraphLayout.parseInstance(ae).totalSize();
             System.out.println("Blade|EE| " + deepSize + " \\| ");
 
-            //gstar.add(Generator.EF);
-            //Blade af = new Blade(Generator.EF, gstar);
-            //deepSize = GraphLayout.parseInstance(af).totalSize();
-            //System.out.println("Blade|EF| " + deepSize + " \\| ");
+            gstar.add(Generator.EF);
+            Blade af = new Blade(Generator.EF, gstar);
+            deepSize = GraphLayout.parseInstance(af).totalSize();
+            System.out.println("Blade|EF| " + deepSize + " \\| ");
 
             //System.out.println("--- Analysis of Blade object layout (Shallow) ---");
             //System.out.println(ClassLayout.parseInstance(a0).toPrintable());

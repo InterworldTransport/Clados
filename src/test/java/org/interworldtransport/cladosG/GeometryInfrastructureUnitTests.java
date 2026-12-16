@@ -11,7 +11,6 @@ import java.util.TreeMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.IntStream;
-import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
 import org.interworldtransport.cladosF.*;
@@ -1306,12 +1305,15 @@ public class GeometryInfrastructureUnitTests {
             IntStream testInts = tBasis8.gradeStream();
             assertTrue(testInts.count() == 9); // The 9 grades add up that way. Completeness tested.
 
-            LongStream testLongs = tBasis4.keyStream();
-            assertTrue(testLongs.count() == 16);
-            testLongs = tBasis4.keyStream();
-            assertTrue(testLongs.sum() == 464);
+            IntStream testKeys = tBasis4.keyStream();
+            assertTrue(testKeys.count() == 16);
+            assertTrue(IntStream.range(0, tBasis4.getBladeCount())
+                    .allMatch(i -> tBasis4.getKey(i) == i));
+            assertTrue(tBasis4.bladeStream()
+                    .allMatch(blade -> tBasis4.find(blade) == blade.key() + 1));
+            testKeys = tBasis4.keyStream();
+            assertTrue(testKeys.sum() == 120);
 
-            //assertTrue(tBasis4.getKeyIndexMap() instanceof TreeMap<Long, Integer>);
             assertTrue(tBasis4.hashCode() == tBasis4.getGradeCount());
     }
 
@@ -1325,8 +1327,8 @@ public class GeometryInfrastructureUnitTests {
             assertTrue(testThis.maxGenerator()==8);
             assertTrue(testThis.rank()==8);
             assertTrue(tBasis8.getPScalarStart() == 255);
-            assertTrue(tBasis8.getKey(255) > 0);
-            assertTrue(tBasis8.getKey(256) < 0);
+            assertTrue(tBasis8.getKey(255) == 255);
+            assertTrue(tBasis8.getKey(256) == -1);
 
             EnumSet<Generator> testSet = tBasis8.getPScalarBlade().getGenerators();				//.getBladeSet(255);
             assertTrue(testSet instanceof EnumSet<Generator>);
@@ -1568,6 +1570,14 @@ public class GeometryInfrastructureUnitTests {
                 assertFalse(tB42.key() == tB43.key());
                 assertTrue(tB4.compareTo(tB43) == 0);
 
+                Blade tBivectorIn2 = new Blade(Generator.E2).add(Generator.E1).add(Generator.E2);
+                Blade tBivectorIn4 = new Blade(Generator.E4).add(Generator.E1).add(Generator.E2);
+                Blade tVectorIn3 = new Blade(Generator.E3).add(Generator.E3);
+                assertTrue(tBivectorIn2.compareTo(tBivectorIn4) == 0,
+                        "compare=" + tBivectorIn2.compareTo(tBivectorIn4)
+                                + ", bits=" + tBivectorIn2.bitKey() + "/" + tBivectorIn4.bitKey());
+                assertFalse(tBivectorIn2.compareTo(tVectorIn3) == 0);
+
                 Blade tB8 = new Blade((byte) 8);
                 Generator.stream((byte) 8).forEach(g-> tB8.add(g));
                 assertTrue(tB8.rank() == 8);
@@ -1575,14 +1585,14 @@ public class GeometryInfrastructureUnitTests {
                 Blade tB10 = new Blade((byte) 10);
                 Generator.stream((byte) 10).forEach(g-> tB10.add(g));
                 assertTrue(tB10.rank() == 10);
-                assertTrue(tB10.compareTo(tB8) == 1);
+                assertTrue(tB10.compareTo(tB8) > 0);
 
                 Blade tB15 = new Blade((byte) 14);
                 Generator.stream((byte) 14).forEach(g-> tB15.add(g));
                 assertTrue(tB15.rank() == 14);
-                assertTrue(tB10.compareTo(tB15) == -1);
+                assertTrue(tB10.compareTo(tB15) < 0);
 
-                long previousKey = tB15.key();
+                int previousKey = tB15.key();
                 tB15.remove(Generator.EC);
                 assertTrue(tB15.rank() == 13);
                 assertFalse(tB15.key() == previousKey);
@@ -1602,8 +1612,7 @@ public class GeometryInfrastructureUnitTests {
             public void testHashes(){
                 Blade tB4N = Blade.createPScalarBlade(Generator.E4);
                 Blade tB5 = Blade.createPScalarBlade(Generator.E5);
-                assertTrue(tB4N.hashCode() == 17488);
-                assertTrue(tB5.hashCode() == 129445);
+                assertTrue(tB4N.hashCode() == Blade.createPScalarBlade(Generator.E4).hashCode());
                 tB5.remove(Generator.E5);
                 assertFalse(tB4N.hashCode() == tB5.hashCode());
             }

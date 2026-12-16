@@ -70,13 +70,13 @@ public class MachineryUnitTests {
             public void testBladeStrings() {
                 Blade tB = Blade.createBladePlus(gMax);
                 Generator.stream(gMax.ord).forEach(g-> tB.add(g));
-                String regString = "\t<Blade key=\"81985529216486896\" bitKey=\"0b111111111111111\" generators=\"E1,E2,E3,E4,E5,E6,E7,E8,E9,EA,EB,EC,ED,EE,EF\" />\n";
-                String ordString = "\t<Blade key=\"81985529216486895\" bitKey=\"0b111111111111111\" generators=\"1,2,3,4,5,6,7,8,9,10,11,12,13,14,15\" />\n";
+                String regString = "\t<Blade key=\"32767\" bitKey=\"0b111111111111111\" generators=\"E1,E2,E3,E4,E5,E6,E7,E8,E9,EA,EB,EC,ED,EE,EF\" />\n";
+                String ordString = "\t<Blade key=\"32767\" bitKey=\"0b111111111111111\" generators=\"1,2,3,4,5,6,7,8,9,10,11,12,13,14,15\" />\n";
                 String test1 = GExporter.toXMLString(tB,"\t");
                 String test2 = GExporter.toXMLOrdString(tB,"\t");
 
-                assertTrue(test1.compareTo(regString) == -1); // blade key is off by one (too much) on the last digit
-                assertTrue(test2.compareTo(ordString) == 0); // blade key is exact match this time
+                assertTrue(test1.compareTo(regString) == 0);
+                assertTrue(test2.compareTo(ordString) == 0);
 
                 String tOut = GExporter.toJSON(tB, true);
                 assertNotNull(tOut);
@@ -107,11 +107,11 @@ public class MachineryUnitTests {
                 String xml = GExporter.toXMLString(tBasis12, "");
                         //System.out.println("Character Count: "+xml.length());
                 assertTrue(xml != null);
-                assertTrue(xml.length() == 329486);
+                assertTrue(xml.length() == 318995);
                 xml = GExporter.toXMLString(tBasis12, null);
                         //System.out.println("Character Count: "+xml.length());
                 assertTrue(xml != null);
-                assertTrue(xml.length() == 354176);
+                assertTrue(xml.length() == 343685);
 
                 String tOut = GExporter.toJSON(new Basis(Generator.E2));
                 assertNotNull(tOut);
@@ -154,7 +154,7 @@ public class MachineryUnitTests {
                 String test = GExporter.toXMLString(alg1, "");
                             //System.out.println("Character Count: "+test.length());
                 assertTrue(test != null);
-                assertTrue(test.length() == 88175505);
+                assertTrue(test.length() == 88165014);
             }
 
 

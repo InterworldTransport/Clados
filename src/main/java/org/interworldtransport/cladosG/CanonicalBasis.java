@@ -26,7 +26,6 @@ package org.interworldtransport.cladosG;
 
 import java.util.ArrayList;
 import java.util.stream.IntStream;
-import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
 /**
@@ -145,12 +144,12 @@ public interface CanonicalBasis {
 	public abstract int getGradeStart(byte p1);
 
 	/**
-	 * Return the long at p1 in the EddingtonKey array.
+	 * Return the order rank of the blade at p1.
 	 * <br>
-	 * @param p1 short This is the desired key at p1 .
-	 * @return long
+	 * @param p1 int zero-based blade index
+	 * @return int zero-based order rank
 	 */
-	public abstract long getKey(int p1);
+	public abstract int getKey(int p1);
 
 	/**
 	 * This is a short-hand method for getSingleBlade('last'). It just returns the
@@ -196,8 +195,8 @@ public interface CanonicalBasis {
 
 	/**
 	 * This method should answer the question whether the offered blade is in the basis.
-	 * How it does so is up to the concrete class to decide, but the usual way involves
-	 * testing for keys in a list or map containing the blades of the basis.
+	 * How it does so is up to the concrete class to decide, usually by checking the
+	 * blade's generator set against the space spanned by the basis.
 	 * <br>
 	 * @param pB	Blade to be checked if it is in the basis.
 	 * @return boolean answering true of false about whether the blade is in the basis
@@ -205,12 +204,11 @@ public interface CanonicalBasis {
 	public abstract boolean hasBlade(Blade pB);
 
 	/**
-	 * Similar to bladestream(), this method returns a stream of boxed long integers
-	 * that represents blade keys.
+	 * Similar to bladestream(), this method returns a stream of integer blade ranks.
 	 * <br>
-	 * @return LongStream of blade keys.
+	 * @return IntStream of blade ranks.
 	 */
-	public abstract LongStream keyStream();
+	public abstract IntStream keyStream();
 
 	/**
 	 * This is a validator detects blade out of range issues. If one tries to name a

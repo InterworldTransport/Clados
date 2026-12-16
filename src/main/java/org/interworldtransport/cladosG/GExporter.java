@@ -74,7 +74,7 @@ public class GExporter {
 	 * Example:<br>
 	 * {<br>
 	 * 	"Blade": {<br>
-	 * 		"key": 81985529216486895, <br>
+	 * 		"key": 32767, <br>
 	 * 		"bitKey": "0b111111111111111", <br>
 	 * 		"generators": ["E1","E2","E3","E4","E5","E6","E7","E8","E9","EA","EB","EC","ED","EE","EF"]<br>
 	 * 		}<br>
@@ -117,8 +117,8 @@ public class GExporter {
 	 *		"sign": 1, <br>
 	 *		"maxGrade": 3, <br>
 	 *		"Blades": {<br>
-	 *			"blade": [ 	{"key": 27, "bitKey": "0b111", "generators": ["E1","E2","E3"]}, <br>
-	 *						{"key": 6, "bitKey": "0b011", "generators": ["E1","E2"]} ]<br>
+	 *			"blade": [ 	{"key": 7, "bitKey": "0b111", "generators": ["E1","E2","E3"]}, <br>
+	 *						{"key": 4, "bitKey": "0b011", "generators": ["E1","E2"]} ]<br>
 	 *		}<br>
 	 *	}<br>
 	 * }
@@ -172,7 +172,7 @@ public class GExporter {
 	 *		"blade": [ 	{"key": 0, "bitKey": "0b00", "generators": []}, <br>
 	 *					{"key": 1, "bitKey": "0b01", "generators": ["E1"]}, <br>
 	 *					{"key": 2, "bitKey": "0b10", "generators": ["E2"]}, <br>
-	 *					{"key": 5, "bitKey": "0b11", "generators": ["E1","E2"]}]<br>
+	 *					{"key": 3, "bitKey": "0b11", "generators": ["E1","E2"]}]<br>
 	 *		}<br>
 	 *	}<br>
 	 * }

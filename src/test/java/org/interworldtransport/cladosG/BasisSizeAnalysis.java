@@ -18,7 +18,6 @@ public class BasisSizeAnalysis {
         //System.out.println(ClassLayout.parseInstance(b0).toPrintable());
         //System.out.println(ClassLayout.parseInstance(b0.bladeList).toPrintable());
         //System.out.println(ClassLayout.parseInstance(b0.gradeList).toPrintable());
-        //System.out.println(ClassLayout.parseInstance(b0.keyIndexMap).toPrintable());
         //System.out.println(ClassLayout.parseInstance(b0.uuid).toPrintable());
 
 
@@ -27,7 +26,6 @@ public class BasisSizeAnalysis {
         //System.out.println(ClassLayout.parseInstance(b0).toPrintable());
         //System.out.println(ClassLayout.parseInstance(b0.bladeList).toPrintable());
         //System.out.println(ClassLayout.parseInstance(b0.gradeList).toPrintable());
-        //System.out.println(ClassLayout.parseInstance(b0.keyIndexMap).toPrintable());
         //System.out.println(ClassLayout.parseInstance(b0.uuid).toPrintable());
 
         b0 = Basis.using(Generator.E8);
@@ -35,7 +33,6 @@ public class BasisSizeAnalysis {
         System.out.println(ClassLayout.parseInstance(b0).toPrintable());
         System.out.println(ClassLayout.parseInstance(b0.bladeList).toPrintable());
         //System.out.println(ClassLayout.parseInstance(b0.gradeList).toPrintable());
-        //System.out.println(ClassLayout.parseInstance(b0.keyIndexMap).toPrintable());
         System.out.println(ClassLayout.parseInstance(b0.uuid).toPrintable());
 
     }

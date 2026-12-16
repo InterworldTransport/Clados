@@ -163,9 +163,9 @@ public final class BladeDuet implements Comparable<BladeDuet>{
 	 * <br><br>
 	 * The way this works is simple. If the left blades compare to +/-1, return that. If they compare to ZERO,
 	 * return the comparison of the right blades. This ensures the sort order in maps containing BladeDuets
-	 * will sort on the left blade first and then the right blade. Remember that blade comparisons use their
-	 * blade keys, so the net effect of this method for sorting BladeDuet will place them in the same order
-	 * as the blades appear in a Basis. 
+	 * will sort on the left blade first and then the right blade. Blade comparisons use their
+	 * order ranks, so the net effect of this method for sorting BladeDuet will place them in the same order
+	 * as the blades appear in a Basis, using their grade-first order ranks.
 	 * <br><br>
 	 * @param pIn BladeDuet to be compared to this one
 	 * @return int in {-1, 0, 1} depending on the blade comparisons in the duet.

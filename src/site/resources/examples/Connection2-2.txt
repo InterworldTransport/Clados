@@ -12,7 +12,7 @@
 				<Blade key="0" bitKey="0b00" generators="" />
 				<Blade key="1" bitKey="0b01" generators="E1" />
 				<Blade key="2" bitKey="0b10" generators="E2" />
-				<Blade key="5" bitKey="0b11" generators="E1,E2" />
+				<Blade key="3" bitKey="0b11" generators="E1,E2" />
 			</Blades>
 		</Basis>
 		<GProduct signature="++">
@@ -36,7 +36,7 @@
 				<Blade key="0" bitKey="0b00" generators="" />
 				<Blade key="1" bitKey="0b01" generators="E1" />
 				<Blade key="2" bitKey="0b10" generators="E2" />
-				<Blade key="5" bitKey="0b11" generators="E1,E2" />
+				<Blade key="3" bitKey="0b11" generators="E1,E2" />
 			</Blades>
 		</Basis>
 		<GProduct signature="++">
@@ -76,7 +76,7 @@
 		</Scale>
 	</Map>
 	<Map>
-		<Blade key="5" bitKey="0b11" generators="E1,E2" />
+		<Blade key="3" bitKey="0b11" generators="E1,E2" />
 		<Scale mode="REALF" pans="4" cardinal="Tests">
 			<Pair bitKey="0b00" realvalue="1.0" />
 			<Pair bitKey="0b01" realvalue="0.0" />
