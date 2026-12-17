@@ -26,56 +26,42 @@ package org.interworldtransport.cladosGExceptions;
 
 import org.interworldtransport.cladosG.Monad;
 /**
- * This class is designed to be the top of the CladosG exception family.  
- * All instances of descendants are assumed to originate from geometric objects
- * with unhandled problems.  Common elements from each exception class
- * are found here.
+ * This class is for exceptions with a known monad as a source. 
  * <br><br>
- * @version 1.0
+ * @version 2.0
  * @author Dr Alfred W Differ
  *
  */
-public class CladosMonadException extends Exception 
-{
-	private static final long serialVersionUID = 5625258738212165533L;
+public class CladosMonadException extends CladosException {
+
 /**
  * The source Monad is the originator of the Exception.
  */
-    private Monad  Source;
-/**
- * The source message is the reason given by the originating Monad for the exception.
- */
-    private String  SourceMessage;
+    private Monad  sourceMonad;
 /**
  * This method is the main constructor of all Clados Exceptions.
  * It needs only a source Monad and message.
- * @param pSource
- * 				Monad
- * @param pMessage	
- * 				String
+ * @param pSource   Monad
+ * @param pMessage	String
  */
-    public CladosMonadException(Monad pSource, String pMessage)
-    {
-    	super();
-    	SourceMessage=pMessage;
-    	Source=pSource;
+    public CladosMonadException(Monad pSource, String pMessage) {
+    	super(pMessage);
+    	sourceMonad=pSource;
     }
 /**
  * This method delivers a reference to the Monad that originated the Exception
  * 
  * @return Monad
  */
-    public Monad  getSourceMonad()
-    {
-    	return Source;
+    public Monad  getSourceMonad() {
+    	return sourceMonad;
     }
 /**
  * This method delivers a the explanation from the Monad that originated the Exception
  * 
  * @return String
  */
-    public String  getSourceMessage() 
-    {
-    	return SourceMessage;
+    public String  getSourceMessage()  {
+    	return super.getSourceMessage();
     }
 }

@@ -1,0 +1,9 @@
+XML
+<Foot name="Test:TangentPoint" />
+
+JSON
+{
+"foot": {
+    "name": "YouAreHere"
+    }
+}

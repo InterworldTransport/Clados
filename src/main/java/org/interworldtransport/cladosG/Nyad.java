@@ -35,32 +35,61 @@ import org.interworldtransport.cladosF.CladosField;
 import org.interworldtransport.cladosF.ProtoN;
 import org.interworldtransport.cladosF.Field;
 import org.interworldtransport.cladosF.Normalizable;
-import org.interworldtransport.cladosGExceptions.BadSignatureException;
-import org.interworldtransport.cladosGExceptions.CladosMonadException;
-import org.interworldtransport.cladosGExceptions.CladosNyadException;
+import org.interworldtransport.cladosGExceptions.*;
 
 /**
- * Nyads are for all practical purposes just lists of monads that share a common
- * Foot, but not necessarily common or unique algebras. They can be used as mere
- * lists, but they are intended to act more like transformations. For example, a
- * nyad of order two contains two monads. If they are of different algebras,
- * there is no path to simplifying them. No product or addition operation exists
- * between the monads even though they share the same Foot. However, if one of
- * the monads is multiplied against a different monad resulting in a scalar, the
- * nyad can be contracted to one monad. There are other ways to accomplish this
- * contraction as well and all of them imitate operations upon an operand.
+ * Nyads are technically lists of monads that share a common foot, but do not necessarily share the same algebra.
+ * In use they are the cladosG representation of an 'extensor'. While monads can directly represent geometry, 
+ * nyads are maps using monads as operators where more than one monad is required. Monads are also operators by 
+ * themselves, so nyads are extensions on the range of transformations represented.
  * <br><br>
- * The Nyad class in it's current form is immature. The list capability works,
- * but the operation behaviors are yet to be written. This will most likely be
- * done as the library gets used in physical models for field theories that
- * require multi-algebra currents and potentials. The expected physical behavior
- * of a 'classical' field theory from physics will inform the behaviors expected
- * of CladosG Nyads.
+ * Examples<br>
+ * Nyad arity = 0: Multivector Q	: No operand. It is what it is... but it can be composed with others.<br>
+ * Nyad arity = 1: Mirror M 		: Reflection of an operand (Inverse mirror is computed then used.)<br>
+ * Nyad arity = 1: Rotor R 			: Rotation of an operand (Inverse rotor is computed then used.)<br>
+ * Nyad arity = 2: Mirrors M1, M2 	: Rotation as a double reflection of an operand.<br>
+ * Nyad arity = n: Mirrors M1...Mn	: N-fold composition of reflections covers a lot of transformations.<br>
+ * Nyad arity = p+q+r	: Single blade monads m1...m_p+q+r : Basis transformations not reached by reflections.<br>
+ * Nyad arity = 2(p+q+r): Single blade monds for two distinct p+q+r algebras : Ken Greider's 'Connector' idea which
+ * is like a basis transformation but between two distinct algebras.
  * <br><br>
- * Nyads ARE Modal because they contain modal objects. Nothing in the List
- * nature of Nyads requires Modal, but specific Monad handling behavior does.
+ * If the monads involved are of different algebras, there is no path to simplifying them. The nyad is essentially
+ * a juxtapostion of monads that might be related through other objects, but not in the nyad. The juxtapostion
+ * flag signals when there are no shared algebras.
+ * <br><br> 
+ * If the monad are of the same algebra, this is a path to simplyfying them but it could be through multiplication 
+ * or addition which isn't specified in the nyad. If it is through multiplication, then composition is possible. 
+ * If it is through  addition, then summation is possible. Since only one flag is needed to signal summation and 
+ * composition are possible, the composition flag suffices.
  * <br><br>
- * (Single monad nyads are essentially monads, but can be expanded.)
+ * Unary Operations : One nyad involved.<br>
+ * 1) Weight		: Monads that share an algebra are added.<br> 
+ * 2) Compose(L/R)	: Monads that share an algebra are multiplied where left -> right is stack top -> bottom.<br>
+ * Binary Operations: Two nyads involved.<br>
+ * 3) Append		: Monad list of one is appended to the other. Weight() operation is NOT performed.<br>
+ * 4) Multiply(L/R)	: Monads sharing algebras are multiplied. Danglers are added as if multiplied by ONE.
+ * <br><br>
+ * Each of these pairs implements concepts of addition and multiplication that might easily be recognized by other
+ * names. For example, nyad's 'compose' is both multiplication and simplification. A nyad with two mirrorsfrom the 
+ * same algebra can be used to rotate operands in the algebra, but the two mirrors can be kept separate or simplified
+ * to create a rotor without changing what they nyad can do.
+ * <br><br>
+ * Multiple Algebra Operations:<br>
+ * TODO 5) Compression	: A monad in one algebra is cast to an algebra used by another monad then composed with it.<br>
+ * Compression can be left or right sided or symmetric or antisymmetric versions. Projection then Composition.<br>
+ * Examples of this operation can be found in the work of Ken Greider and his students in support of classical
+ * and quantum field theories using Clifford algebras.
+ * <br><br>
+ * The Nyad is an evolving class. It is meant to encompass extensors as Hestenes described them. Nyad's methods
+ * will likely change in the near future as it is adapted to current uses that might not make use of 'extensor' 
+ * as a term yet. If the operations become complicated enough, Nyad will be subclassed and specialized at the 
+ * child class level instead of being turned into a hairball.
+ * <br><br>
+ * NOTE: Nyads are Modal because they contain modal objects. Nyad does not directly refer to modal numbers, but 
+ * mode protections are required to ensure Nyad does not mix representations of precision or complexity. Monads
+ * are modal, so methods handling them must be also.
+ * <br><br>
+ * ALSO NOTE: While Nyads are modal, they may not be Unitized. Nyads are the maps of things that may be unitized.
  * <br><br>
  * @version 2.0
  * @author Dr Alfred W Differ
@@ -80,10 +109,10 @@ public class Nyad implements Modal {
 	 * @return boolean
 	 */
 	public static final boolean isNEqual(Nyad pT, Nyad pN) {
-		if (pT.getMOrder() != pN.getMOrder())		// Check if the Nyads are of the same order
+		if (pT.arity() != pN.arity())				// Check if the Nyads are of the same order
 			return false;							// Return false if they are not
 
-		if (pT.getAOrder() != pN.getAOrder())		// Check if the nyads algebra orders are the same
+		if (pT.algrity() != pN.algrity())			// Check if the nyads algebra orders are the same
 			return false;							// Return false if they are not
 		
 		if (pT.getFoot() != pN.getFoot())			// Check if the feet match
@@ -109,10 +138,10 @@ public class Nyad implements Modal {
 	 * @return boolean
 	 */
 	public static final boolean isStrongReferenceMatch(Nyad pT, Nyad pN) {
-		if (pT.getMOrder() != pN.getMOrder())		// Check if the Nyads are of the same order
+		if (pT.arity() != pN.arity())				// Check if the Nyads are of the same order
 			return false;							// Return false if they are not
 		
-		if (pT.getAOrder() != pN.getAOrder())		// Check if the nyads algebra orders are the same
+		if (pT.algrity() != pN.algrity())			// Check if the nyads algebra orders are the same
 			return false;							// Return false if they are not
 
 		if (pT.getFoot() != pN.getFoot())			// Check if the feet match
@@ -141,7 +170,7 @@ public class Nyad implements Modal {
 		if (pT.getFoot() != pN.getFoot())			// Check to see if the Feet match
 			return false;							// Return false if they do not	
 
-		if (pT.getAOrder() == 0 | pN.getAOrder() == 0)
+		if (pT.algrity() == 0 | pN.algrity() == 0)
 			return true;							// Edge case: AT LEAST one nyad is empty... so the other has danglers and passes.
 
 		if (!pT.algebraStream().anyMatch(y -> pN.algebraStream().anyMatch(x -> x.equals(y)))) 										
@@ -157,89 +186,6 @@ public class Nyad implements Modal {
 													// two monads in the same algebra with different units will pass weak matching
 													// but if they had differnt algebras (swapped) and the units swapped, they'd fail.
 													// Examples filling in the truth table are obviously needed as test cases.
-	}
-
-	/**
-	 * Project the second Monad into the algebra of the first where it is assumed that the two algebras
-	 * share the same basis. In that rare case, the algebra distinctions are merely bookkeeping tricks.
-	 * <br><br>
-	 * Also project onto the units of the first monad. Basically point at the other cardinal.
-	 * <br><br>
-	 * @param pLeft the monad acting as a source of an algebra to project into
-	 * @param pRight the monad to be projected
-	 * @return Monad which has been pressed into the other algebra
-	 */
-	public static Monad projectReference(Monad pLeft, Monad pRight) {
-
-		//Scale<?> tempRightWeights = pRight.getWeights();
-		//Algebra tempLeftAlg = pLeft.getAlgebra();
-		//Basis tempLeftBasis = tempLeftAlg.getGBasis();
-		//Scale<T> newRightScale = new Scale<>(pRight.getMode(), tempLeftBasis, tempRightWeights.getCardinal());
-
-		//tempLeftBasis.bladeStream().forEach(blade -> {
-		//	newRightScale.put(blade, (T) tempRightWeights.get(blade));
-		//	});;
-
-		// Because 'blade' is the same in left and right monads, there is no need to recast the Scale for pRight.
-		// If this is EVER to work with different bases, there must be a map (a frame?) supporting calculation
-		// of linear combination weight from the old basis to use for each blade in the new basis. 
-		
-		// Ken's old connector idea had the bases line up, though. Algebra distinctions were bookkeeping methods.
-		// Truth is... we can probably recover that without nyads by using a dual generator to double a basis size
-		// and place one of the monads in the degenerate extension. Weird, but it might work.
-
-		pRight.setAlgebra(pLeft.getAlgebra());
-		pRight.getWeights().setCardinal(pLeft.getWeights().getCardinal());
-
-		return pRight;
-	}
-
-	/**
-	 * Display XML string that represents the Nyad and all its internal details
-	 * <br>
-	 * @param pN The Nyad to be exported as XML
-	 * @param indent String of tab characters to assist with human readability.
-	 * @return String
-	 */
-	public final static String toXMLFullString(Nyad pN, String indent) {
-		if (indent == null)
-			indent = "\t";
-		StringBuilder rB = new StringBuilder(indent).append("<Nyad order=\"").append(pN.getMOrder()).append("\" ");
-		rB.append("algorder=\"").append(pN.getAOrder()).append("\" >\n");
-		rB.append(indent).append("\t<Name>").append(pN.getName()).append("</Name>\n");
-		rB.append(Foot.toXMLString(pN.getFoot(), indent + "\t"));
-		rB.append(indent).append("\t<AlgebraList>\n");
-		for (Algebra point : pN.algebraList)
-			rB.append(indent).append("\t\t<AlgebraName>").append(point.getAlgebraName()).append("</AlgebraName>\n");
-		rB.append(indent).append("\t</AlgebraList>\n");
-		rB.append(indent).append("\t<MonadList>\n");
-		for (Monad tSpot : pN.monadList)
-			rB.append(Monad.toXMLFullString(tSpot, indent + "\t\t"));
-		rB.append(indent).append("\t</MonadList>\n");
-		rB.append(indent).append("</Nyad>\n");
-		return rB.toString();
-	}
-
-	/**
-	 * Display XML string that represents the Nyad
-	 * <br>
-	 * @param pN The Nyad to be exported as XML
-	 * @param indent String of tab characters to assist with human readability.
-	 * @return String
-	 */
-	public final static String toXMLString(Nyad pN, String indent) {
-		if (indent == null)
-			indent = "\t";
-		StringBuilder rB = new StringBuilder(indent).append("<Nyad order=\"").append(pN.getMOrder()).append("\" ");
-		rB.append("algorder=\"").append(pN.getAOrder()).append("\" >\n");
-		rB.append(indent).append("\t<Name>").append(pN.getName()).append("</Name>\n");
-		rB.append(Foot.toXMLString(pN.getFoot(), indent + "\t"));
-		rB.append(indent + "\t<MonadList>\n");
-		for (Monad tSpot : pN.monadList)
-			rB.append(Monad.toXMLString(tSpot, indent + "\t\t"));
-		rB.append(indent).append("\t</MonadList>\n");
-		rB.append(indent).append("</Nyad>\n");
-		return rB.toString();
 	}
 
 	/**
@@ -281,59 +227,60 @@ public class Nyad implements Modal {
 	protected String Name;
 
 	/**
-	 * Simple copy constructor of a Nyad. The passed Nyad will be copied in detail.
-	 * This contructor is used most often to get around operations that alter one of
-	 * the nyads when the developer does not wish it to be altered.
-	 * <br>
-	 * @param pN Nyad
-	 * @throws CladosNyadException  This exception is thrown when the offered Nyad
-	 *                              is malformed. Make no assumptions!
+	 * Simple copy constructor of a Nyad. The passed Nyad will be copied in detail. This contructor is used most often to 
+	 * get around operations that alter one of the nyads when the developer does not wish it to be altered.
+	 * <br><br>
+	 * @param pN Nyad				copy this one
+	 * @throws CladosNyadException 	One reason for this. The initialzing nyad is null. If instead the 'appendMonad' methods 
+	 * 								complain the exception will arrive as an IllegalArgumentException.
 	 */
 	public Nyad(Nyad pN) throws CladosNyadException {
 		this(pN.getName(), pN, true);
 	}
 
 	/**
-	 * A basic constructor of a Nyad that starts with a Monad. The Monad will be
-	 * copied and placed at the top of the list OR reused based on pCopy The Foot,
-	 * however, will be used exactly as is either way.
-	 * <br>
-	 * @param pName String
-	 * @param pM    Monad
-	 * @param pCopy boolean True - Copy monads first False - Re-use monads from Nyad
-	 * @throws CladosNyadException  This exception is thrown when the offered Nyad
-	 *                              is malformed. Make no assumptions!
+	 * A basic constructor of a Nyad that starts with a Monad. The Monad will be copied and placed at the top of the list OR 
+	 * reused based on pCopy The Foot, however, will be used exactly as is either way.
+	 * <br><br>
+	 * @param pName String			new name of the nyad to be created
+	 * @param pM    Monad			Single monad used to initiate this nyad.
+	 * @param pCopy boolean 		True - Copy the monads!		False - Re-use the monads!
+	 * @throws CladosNyadException 	One reason for this. The initialzing nyad is null. If instead the 'appendMonad' methods 
+	 * 								complain the exception will arrive as an IllegalArgumentException.
 	 */
 	public Nyad(String pName, Monad pM, boolean pCopy) throws CladosNyadException {
-		setName(pName);
-		setFoot(pM.getAlgebra().getFoot());
-		mode = pM.getMode();
+		if (pM == null) 			throw new CladosNyadException(null, "This nyad constructor requires initializing nyad.");
+		
 		monadList = new ArrayList<Monad>(1);
 		algebraList = new ArrayList<Algebra>(1);
-		if (pCopy)
-			appendACopy(pM);
-		else
-			append(pM);
+		
+		setName(pName);	
+		setFoot(pM.getAlgebra().getFoot());
+		mode = pM.getMode();
+		
+		if (pCopy)		appendACopy(pM);
+		else			append(pM);
 	}
 
 	/**
 	 * A simple copy constructor of a Nyad. The passed Nyad will be copied
 	 * without the name. This constructor is used most often to clone other objects
 	 * in every way except name.
-	 * <br>
+	 * <br><br>
 	 * The Foot object is re-used. The Algebra object is re-used. The Nyad's
 	 * proto-number object is re-used. The Nyad's monad objects are copyied OR
 	 * re-used depending on pCopy. 
-	 * <br>
-	 * @param pName String
-	 * @param pN    Nyad
-	 * @param pCopy boolean True - Copy monads first False - Re-use monads from Nyad
-	 * @throws CladosNyadException  This exception is thrown when the offered Nyad
-	 *                              is malformed. Make no assumptions!
+	 * <br><br>
+	 * @param pName String			new name of the nyad to be created
+	 * @param pN    Nyad			to be copied
+	 * @param pCopy boolean 		True - Copy the monads!		False - Re-use the monads!
+	 * @throws CladosNyadException 	One reason for this. The initialzing nyad is null. If instead the 'appendMonad' methods 
+	 * 								complain the exception will arrive as an IllegalArgumentException.
 	 */
 	public Nyad(String pName, Nyad pN, boolean pCopy) throws CladosNyadException {
-		if (pN.getMOrder() == 0)
-			throw new IllegalArgumentException("Offered Nyad to copy is empty.");
+		if (pN == null) 			throw new CladosNyadException(null, "This nyad constructor requires initializing monad.");
+
+		if (pN.arity() == 0) 	throw new IllegalArgumentException("Offered Nyad to copy is empty.");
 
 		setName(pName);
 		setFoot(pN.getFoot());
@@ -344,22 +291,60 @@ public class Nyad implements Modal {
 		if (pCopy)
 			pN.monadStream().forEach(x -> {
 				try {appendACopy(x);} 
-				catch (CladosNyadException e) {new IllegalArgumentException("Nyad copied changed during construction.");}
+				catch (CladosNyadException e) {throw new IllegalArgumentException("Nyad copied changed during construction.");}
 			});
 		else 
 			pN.monadStream().forEach(x -> {
 				try {append(x);} 
-				catch (CladosNyadException e) {new IllegalArgumentException("Nyad reused changed during construction.");}
+				catch (CladosNyadException e) {throw new IllegalArgumentException("Nyad reused changed during construction.");}
 			});
 	}
 
 	/**
 	 * This is just an alias for algebraList.stream().
-	 * <br>
+	 * <br><br>
 	 * @return Stream of distinct algebras in use in this Nyad.
 	 */
 	public Stream<Algebra> algebraStream() {
 		return algebraList.stream();
+	}
+
+
+	/**
+	 * Return the algebra order of this Nyad
+	 * <br><br>
+	 * @return integer number of algebras present in the monad list
+	 */
+	public int algrity() {
+		return algebraList.size();
+	}
+
+	/**
+	 * This method appends the monads from the offered nyad to this nyad's monadList.
+	 * <br><br>
+	 * There are ways this method silently fails.<br>
+	 * 1) Offer a nyad that does not share the same foot.<br>
+	 * 2) Offer a nyad with numbers in a different mode. (Mixed precision or Rea/Complex).<br>
+	 * If either these happen, this method just returns this nyad.
+	 * <br><br>
+	 * The try/catch block internal to the stream that does the actual list appending won't happen because the possible ways it 
+	 * happens are caught outside the stream with the silent fails. As a result, this method shouldn't throw anything unless
+	 * some egregious error has occured.
+	 * <br><br>
+	 * @param pN Nyad to be added to this one. 
+	 * @return Nyad after the addition operation is complete
+	 */
+	public Nyad append(Nyad pN) {
+		if (pN == null) 				return this;
+		if (pN.getMode() != mode)		return this;
+		if (pN.getFoot() != sharedFoot)	return this;
+
+		pN.monadStream().forEach(m -> {
+			try 							{ appendACopy(m); } 
+			catch (CladosNyadException e) 	{ ; /* Every way this can happen is deflected by the initial checks */ }
+		});
+		resetFlags();
+		return this;
 	}
 
 	/**
@@ -375,14 +360,13 @@ public class Nyad implements Modal {
 	 * @return Nyad
 	 */
 	public Nyad append(Monad pM) throws CladosNyadException {
-		if (has(pM))									// If it is in the list...
-			return this;								// silently return.
+		if (has(pM))	return this;					// If it is in the list... silently return.
 
 		if (!pM.getAlgebra().getFoot().equals(getFoot()))
-			throw new CladosNyadException(this, "Nyad / New Monad Foot mismatch");
+						throw new CladosNyadException(this, "Nyad / New Monad Foot mismatch");
 
 		if (pM.getMode() != mode)
-			throw new CladosNyadException(this, "Nyad / New Monad Mode mismatch");
+						throw new CladosNyadException(this, "Nyad / New Monad Mode mismatch");
 
 		monadList.ensureCapacity(monadList.size() + 1);	// Append monad to the list
 		monadList.add(pM);
@@ -403,14 +387,75 @@ public class Nyad implements Modal {
 	 */
 	public Nyad appendACopy(Monad pM) throws CladosNyadException {
 		if (!pM.getAlgebra().getFoot().equals(getFoot()))
-			throw new CladosNyadException(this, "Nyad / New Monad Foot mismatch");
+						throw new CladosNyadException(this, "Nyad / New Monad Foot mismatch");
 
 		if (pM.getMode() != mode)
-			throw new CladosNyadException(this, "Nyad / New Monad Mode mismatch");
+						throw new CladosNyadException(this, "Nyad / New Monad Mode mismatch");
 		
 		monadList.ensureCapacity(monadList.size() + 1);
 		monadList.add(GBuilder.copyOfMonad(pM));		// Add Monad to the ArrayList
 		resetFlags();
+		return this;
+	}
+
+	/**
+	 * Return the number of monads in this Nyad
+	 * <br><br>
+	 * @return int
+	 */
+	public int arity() {
+		return monadList.size();
+	}
+
+/**
+	 * Monads that share an algebra are 'composed'. Only one monad per algebra is kept after all is said and done. 
+	 * The algebra list is used to search for monads in the list. When two are more are found, a new monad is created 
+	 * that is a left-side product of all the others. When only one is found, it is simply copied. As a result of 
+	 * this, an entirely new list is created and the old one replaced.
+	 * <br><br>
+	 * @return Nyad after the algebra sharing modes are added as weights.
+	 */
+	public Nyad composeLeft() {
+		if (monadList.size() == 0)	return this;
+		ArrayList<Monad> newMonads = new ArrayList<>(monadList.size());
+		algebraStream().forEach(alg -> {								//Stream through algebras in the algebra list
+			int tHop = find(alg);										//index of first monad at the algebra
+			Monad tCopy = GBuilder.copyOfMonad(getMonadAt(tHop));		//Yep. Copy of the first monad at the algebra
+			while (findNext(alg, tHop) >= 0){							//There exists a next monad at the algebra
+				tCopy.multiplyLeft(getMonadAt(findNext(alg, tHop)));	//right multiply it to the working copy
+				tHop = findNext(alg, tHop);								//and hop along the list to the next monad at the algebra
+			}
+			newMonads.add(tCopy);										//Append the sum at the algebra to newMonads list
+		});
+		newMonads.trimToSize();
+		monadList = newMonads;											//Compose operation complete, so replace the monad list
+		resetFlags();													//and reset flags and algebra list.		
+		return this;
+	}
+
+	/**
+	 * Monads that share an algebra are 'composed'. Only one monad per algebra is kept after all is said and done. 
+	 * The algebra list is used to search for monads in the list. When two are more are found, a new monad is created 
+	 * that is a right-side product of all the others. When only one is found, it is simply copied. As a result of 
+	 * this, an entirely new list is created and the old one replaced.
+	 * <br><br>
+	 * @return Nyad after the algebra sharing modes are added as weights.
+	 */
+	public Nyad composeRight() {
+		if (monadList.size() == 0)	return this;
+		ArrayList<Monad> newMonads = new ArrayList<>(monadList.size());
+		algebraStream().forEach(alg -> {								//Stream through algebras in the algebra list
+			int tHop = find(alg);										//index of first monad at the algebra
+			Monad tCopy = GBuilder.copyOfMonad(getMonadAt(tHop));		//Yep. Copy of the first monad at the algebra
+			while (findNext(alg, tHop) >= 0){							//There exists a next monad at the algebra
+				tCopy.multiplyRight(getMonadAt(findNext(alg, tHop)));	//right multiply it to the working copy
+				tHop = findNext(alg, tHop);								//and hop along the list to the next monad at the algebra
+			}
+			newMonads.add(tCopy);										//Append the sum at the algebra to newMonads list
+		});
+		newMonads.trimToSize();
+		monadList = newMonads;											//Compose operation complete, so replace the monad list
+		resetFlags();													//and reset flags and algebra list.		
 		return this;
 	}
 
@@ -426,18 +471,15 @@ public class Nyad implements Modal {
 	 * This happens, though, for cases where algebras are kept as book-keeping devices preventing simplification of operations.
 	 * This is exactly the case for using nyads as juxtapositions.
 	 * <br><br>
-	 * @param pInto int
-	 * @param pFrom int
+	 * @param pKeep	int Index for the monad to be altered by multiplication. Operand
+	 * @param pUse	int Index for the monad to DO the alteration bymultiplication. Operator
 	 * @throws CladosNyadException 	This happens with an edge case involving a basis mis-match in the two algebras.
 	 * @return Nyad this nyad after the alteration.
 	 */
-	public Nyad compressAntiSymm(int pInto, int pFrom) throws CladosNyadException {
-		if (validateMIndex(pInto) & validateMIndex(pFrom)) {					// Check for monad list out of bounds errors.
-			Monad tLeft = monadList.get(pInto);
-			Monad tRight = monadList.get(pFrom);
-			compressAntiSymm(tLeft, tRight);
-		} 
-		else throw new IndexOutOfBoundsException("Anti-Symmetric Compression out of range error");
+	public Nyad compressAntiSymm(int pKeep, int pUse) throws CladosNyadException {
+		if (validateMIndex(pKeep) & validateMIndex(pUse)) 					// Check for monad list out of bounds errors.
+						compressAntiSymm(monadList.get(pKeep), monadList.get(pUse));
+		else 			throw new IndexOutOfBoundsException("Anti-Symmetric Compression out of range error");
 
 		return this;
 	}
@@ -454,25 +496,23 @@ public class Nyad implements Modal {
 	 * This happens, though, for cases where algebras are kept as book-keeping devices preventing simplification of operations.
 	 * This is exactly the case for using nyads as juxtapositions.
 	 * <br><br>
-	 * @param pLeft Monad in the left multiplication role. (This is the one with the algebra that is kept.)
-	 * @param pRight Monad in the right multiplication role. (This one looses its algebra reference and gets REMOVED FROM NYAD)
+	 * @param pKeep Monad in the left multiplication role. (This is the one with the algebra that is kept.)
+	 * @param pUse 	Monad in the right multiplication role. (This one looses its algebra reference and gets REMOVED FROM NYAD)
 	 * @throws CladosNyadException 	This happens with an edge case involving a basis mis-match in the two algebras.
 	 * @return Nyad this nyad after the alteration.
 	 */
-	public Nyad compressAntiSymm(Monad pLeft, Monad pRight) throws CladosNyadException {
-		if (pLeft.getAlgebra().getGBasis() != pRight.getAlgebra().getGBasis()) 	// Proceed only if Basis is exact match
-			throw new CladosNyadException(this, "Symmetric Compression requires exact Basis match.");
+	public Nyad compressAntiSymm(Monad pKeep, Monad pUse) throws CladosNyadException {
+		if (pKeep.getAlgebra().getBasis() != pUse.getAlgebra().getBasis()) 	// Proceed only if Basis is exact match
+						throw new CladosNyadException(this, "Symmetric Compression requires exact Basis match.");
 		
-		if (!this.has(pLeft) || !this.has(pRight))								// Proceed only if both monads in nyad.
-			throw new CladosNyadException(this, "Symmetric Compression requires monads be in the nyad.");
+		if (!this.has(pKeep) || !this.has(pUse))							// Proceed only if both monads in nyad.
+						throw new CladosNyadException(this, "Symmetric Compression requires monads be in the nyad.");
 
-		pRight = Nyad.projectReference(pLeft, pRight);							// Right Monad is ALTERED HERE!
-		pLeft.multiplyAntisymm(pRight);											// Only now can we do the deed.
-
-		monadList.remove(pRight);												// Right Monad is REMOVED HERE!
+		pUse = Monad.projectReference(pKeep, pUse);							// Right Monad is ALTERED HERE!
+		pKeep.commutator(pUse).scale(0.5);								// Now do the deed. (Precision doesn't matter)
+		monadList.remove(pUse);												// Right Monad is REMOVED HERE!
 		monadList.trimToSize();
-		resetFlags();															// Work out consequences
-		 
+		resetFlags();														// Work out consequences
 		return this;
 	}
 
@@ -488,18 +528,15 @@ public class Nyad implements Modal {
 	 * This happens, though, for cases where algebras are kept as book-keeping devices preventing simplification of operations.
 	 * This is exactly the case for using nyads as juxtapositions.
 	 * <br><br>
-	 * @param pInto int
-	 * @param pFrom int
+	 * @param pKeep	int Index for the monad to be altered by multiplication. Operand
+	 * @param pUse	int Index for the monad to DO the alteration bymultiplication. Operator
 	 * @throws CladosNyadException 	This happens with an edge case involving a basis mis-match in the two algebras.
 	 * @return Nyad this nyad after the alteration.
 	 */
-	public Nyad compressSymm(int pInto, int pFrom) throws CladosNyadException {
-		if (validateMIndex(pInto) & validateMIndex(pFrom)) {					// Check for monad list out of bounds errors.
-			Monad tLeft = monadList.get(pInto);
-			Monad tRight = monadList.get(pFrom);
-			compressSymm(tLeft, tRight);
-		} 
-		else throw new IndexOutOfBoundsException("Symmetric Compression out of range error");
+	public Nyad compressSymm(int pKeep, int pUse) throws CladosNyadException {
+		if (validateMIndex(pKeep) & validateMIndex(pUse)) 						// Check for monad list out of bounds errors.
+						compressSymm(monadList.get(pKeep), monadList.get(pUse));
+		else 			throw new IndexOutOfBoundsException("Symmetric Compression out of range error");
 		
 		return this;
 	}
@@ -516,25 +553,23 @@ public class Nyad implements Modal {
 	 * This happens, though, for cases where algebras are kept as book-keeping devices preventing simplification of operations.
 	 * This is exactly the case for using nyads as juxtapositions.
 	 * <br><br>
-	 * @param pLeft Monad in the left multiplication role. (This is the one with the algebra that is kept.)
-	 * @param pRight Monad in the right multiplication role. (This one looses its algebra reference and gets REMOVED FROM NYAD)
+	 * @param pKeep Monad in the left multiplication role. (This is the one with the algebra that is kept.)
+	 * @param pUse Monad in the right multiplication role. (This one looses its algebra reference and gets REMOVED FROM NYAD)
 	 * @throws CladosNyadException 	This happens with an edge case involving a basis mis-match in the two algebras.
 	 * @return Nyad this nyad after the alteration.
 	 */
-	public Nyad compressSymm(Monad pLeft, Monad pRight) throws CladosNyadException {
-		if (pLeft.getAlgebra().getGBasis() != pRight.getAlgebra().getGBasis()) 	// Proceed only if Basis is exact match
-			throw new CladosNyadException(this, "Symmetric Compression requires exact Basis match.");
+	public Nyad compressSymm(Monad pKeep, Monad pUse) throws CladosNyadException {
+		if (pKeep.getAlgebra().getBasis() != pUse.getAlgebra().getBasis()) 	// Proceed only if Basis is exact match
+						throw new CladosNyadException(this, "Symmetric Compression requires exact Basis match.");
 		
-		if (!this.has(pLeft) || !this.has(pRight))								// Proceed only if both monads in nyad.
-			throw new CladosNyadException(this, "Symmetric Compression requires monads be in the nyad.");
+		if (!this.has(pKeep) || !this.has(pUse))							// Proceed only if both monads in nyad.
+						throw new CladosNyadException(this, "Symmetric Compression requires monads be in the nyad.");
 
-		pRight = Nyad.projectReference(pLeft, pRight);							// Right Monad is ALTERED HERE!
-		pLeft.multiplySymm(pRight);												// Only now can we do the deed.
-
-		monadList.remove(pRight);												// Right Monad is REMOVED HERE!
+		pUse = Monad.projectReference(pKeep, pUse);							// Right Monad is ALTERED HERE!
+		pKeep.anticommutator(pUse).scale(0.5);							// Now do the deed. (Precision doesn't matter)
+		monadList.remove(pUse);												// Right Monad is REMOVED HERE!
 		monadList.trimToSize();
-		resetFlags();															// Work out consequences
-		 
+		resetFlags();														// Work out consequences
 		return this;
 	}
 
@@ -554,23 +589,22 @@ public class Nyad implements Modal {
 	 * @return Nyad
 	 */
 	public Nyad create(String pMonadName, String pAlgebraName, String pSig, String pCard)
-							throws 			BadSignatureException, CladosMonadException, CladosNyadException {
-																		//Prepare Cardinal. Re-use where possible.
+							throws 			BadSignatureException, CladosException, CladosNyadException {
+																			//Prepare Cardinal. Re-use where possible.
 		Cardinal tCard = (pCard == null) ? Cardinal.generate(getMode()) : FBuilder.createCardinal(pCard);
 																		
-		Algebra tAlg = null;											//Prepare algebra for monad if needed. Re-use where possible
-		Optional<Algebra> foundAlg = algebraStream().filter(x -> x.getAlgebraName().equals(pAlgebraName)).findFirst();
-		if(foundAlg.isPresent())										//Algebra found by name
-			tAlg = foundAlg.get();										//and simply referenced AND THE OFFERED SIGNATURE IS IGNORED
-		else {															//Have to construct algebra not found. Signature gets used.
+		Algebra tAlg = null;												//Prepare algebra for monad if needed. Re-use where possible
+		Optional<Algebra> foundAlg = algebraStream().filter(x -> x.getAName().equals(pAlgebraName)).findFirst();
+		if(foundAlg.isPresent())		tAlg = foundAlg.get();				//Algebra found by name, referenced, then OFFERED SIGNATURE IS IGNORED
+		else {																//Have to construct algebra not found. Signature gets used.
 			Optional<GProduct> foundGP = GCache.INSTANCE.findGProduct(pSig);
 			tAlg = (foundGP.isPresent()) ? GBuilder.createAlgebraWithFootGP(sharedFoot, foundGP.get(), pAlgebraName)
 										 : GBuilder.createAlgebraWithFoot(sharedFoot, pAlgebraName, pSig);				
 		}
-		Scale<?> tScale = new Scale<>(mode, tAlg.getGBasis(), tCard);	//Now make a ZERO Scale<?> w/o naming the ProtoN child
+		Scale<?> tScale = new Scale<>(mode, tAlg.getBasis(), tCard);		//Now make a ZERO Scale<?> w/o naming the ProtoN child
 
 		append(GBuilder.createMonadWithAlgebra(tScale, tAlg, pMonadName));	//Now append a newly constructed monad
-		return this;													//All done!
+		return this;														//All done!
 	}
 
 	/**
@@ -594,6 +628,16 @@ public class Nyad implements Modal {
 	}
 
 	/**
+	 * Overridden Equals method from Object.
+	 * This ensures reference equality is the standard. They must literally be the same object to be equal.
+	 * @return boolean check for reference equality
+	 */
+	@Override
+	public boolean equals(Object obj) {
+		return (this == obj);
+	}
+
+	/**
 	 * Return an integer pointing to a monad that uses the algebra referenced. If more than
 	 * one monad uses the algebra, the returned integer will point at the first one in the list.
 	 * <br>
@@ -602,9 +646,8 @@ public class Nyad implements Modal {
 	 */
 	public int find(Algebra pAlg) {
 		Optional<Monad> foundThis = monadInAlgebraStream(pAlg).findFirst();
-		if (foundThis.isEmpty())
-			return -1;
 		
+		if (foundThis.isEmpty())			return -1;
 		return monadList.indexOf(foundThis.get());
 	}
 
@@ -617,9 +660,8 @@ public class Nyad implements Modal {
 	 */
 	public int find(Monad pIn) {
 		Optional<Monad> foundThis = monadStream().filter(pM -> pM == pIn).findFirst();
-		if (foundThis.isEmpty())
-			return -1;
 		
+		if (foundThis.isEmpty())			return -1;
 		return monadList.indexOf(foundThis.get());				
 	}
 
@@ -631,9 +673,8 @@ public class Nyad implements Modal {
 	 */
 	public int find(String pName) {
 		Optional<Monad> foundThis = monadStream().filter(pM -> pName.equals(pM.getName())).findFirst();
-		if(foundThis.isEmpty())
-			return -1;
-
+		
+		if(foundThis.isEmpty())			return -1;
 		return monadList.indexOf(foundThis.get());
 	}
 
@@ -647,9 +688,8 @@ public class Nyad implements Modal {
 	 */
 	public int findNext(Algebra pAlg, int pStart) {
 		Optional<Monad> foundThis = monadStream().skip(pStart).filter(x -> x.getAlgebra().equals(pAlg)).findFirst();
-		if (foundThis.isEmpty())
-			return -1;
 		
+		if (foundThis.isEmpty())			return -1;
 		return monadList.indexOf(foundThis.get());
 	}
 
@@ -660,9 +700,7 @@ public class Nyad implements Modal {
 	 * @return Algebra
 	 */
 	public Algebra getAlgebraAt(int pIndex) {
-		if (validateAIndex(pIndex))
-			return algebraList.get(pIndex);
-
+		if (validateAIndex(pIndex))			return algebraList.get(pIndex);
 		return null;
 	}
 
@@ -675,6 +713,12 @@ public class Nyad implements Modal {
 		return sharedFoot;
 	}
 
+	/**
+	 * This answers a question concerning which type of ProtoN children are used. The nyad itself
+	 * isn't modal, but its monads have an implicit dependence.
+	 * <br><br>
+	 * @return CladosField mode for this monad
+	 */
 	@Override
 	public CladosField getMode() {
 		return mode;
@@ -688,9 +732,7 @@ public class Nyad implements Modal {
 	 * @return Monad
 	 */
 	public Monad getMonadAt(int pIndex) {
-		if(validateMIndex(pIndex))
-			return monadList.get(pIndex);
-		
+		if(validateMIndex(pIndex))			return monadList.get(pIndex);
 		return null;
 	}
 
@@ -701,24 +743,6 @@ public class Nyad implements Modal {
 	 */
 	public String getName() {
 		return Name;
-	}
-
-	/**
-	 * Return the algebra order of this Nyad
-	 * <br>
-	 * @return short
-	 */
-	public int getAOrder() {
-		return algebraList.size();
-	}
-
-	/**
-	 * Return the order of this Nyad
-	 * <br>
-	 * @return int
-	 */
-	public int getMOrder() {
-		return monadList.size();
 	}
 
 	/**
@@ -881,6 +905,124 @@ public class Nyad implements Modal {
 	}
 
 	/**
+	 * This method appends the monads from the offered nyad to this nyad's monadList and then composes. 
+	 * <br><br>
+	 * 'This' nyad is treated as the right monad stack and all compositions are done with left side multiplication. 
+	 * <br><br>
+	 * @param pN Nyad to be multiplied with this one. 
+	 * @return Nyad after the operation is complete
+	 */
+	public Nyad multiplyLeft(Nyad pN) {
+		this.append(pN);
+		this.composeLeft();		
+		return this;
+	}
+
+	/**
+	 * This method appends the monads from the offered nyad to this nyad's monadList and then composes. 
+	 * <br><br>
+	 * 'This' nyad is treated as the left monad stack and all compositions are done with right side multiplication. 
+	 * <br><br>
+	 * @param pN Nyad to be multiplied with this one. 
+	 * @return Nyad after the operation is complete
+	 */
+	public Nyad multiplyRight(Nyad pN) {
+		this.append(pN);
+		this.composeRight();		
+		return this;
+	}
+
+	/**
+	 * This method takes a pair of monads (keep, use) and multiplies the left one by the right one from the right.
+	 * When it is done, the left monad is changed and the right monad is removed from the nyad. Finding these monads
+	 * is the task of this method... then it hands off to the similarly named method that accepts the monads directly.
+	 * <br><br>
+	 * @param pKeep	int Index for the monad to be altered by multiplication. Operand
+	 * @param pUse	int Index for the monad to DO the alteration bymultiplication. Operator
+	 * @throws CladosMonadException	This happens if the monad pair fail a reference match test
+	 * @throws CladosNyadException	This happens if the monad pair are not in the nyad
+	 * @return Nyad this nyad after the alteration.
+	 * 
+	 */
+	public Nyad multiplyLeftward(int pKeep, int pUse) throws CladosNyadException, CladosMonadException {
+		if (validateMIndex(pKeep) & validateMIndex(pUse)) 					// Check for monad list out of bounds errors.
+						multiplyLeftward(monadList.get(pKeep), monadList.get(pUse));
+		else			throw new IndexOutOfBoundsException("Symmetric Compression out of range error");
+		
+		return this;
+	}
+
+	/**
+	 * This method takes a pair of monads (keep, use) and multiplies the left one by the right one from the right.
+	 * When it is done, the left monad is changed and the right monad is removed from the nyad.
+	 * <br><br>
+	 * @param pKeep Monad to be altered by multiplication. Operand
+	 * @param pUse 	Monad to DO the alteration bymultiplication. Operator
+	 * @return Nyad	after the multiplication is complete and the 'use' monad removed
+	 * @throws CladosMonadException	This happens if the monad pair fail a reference match test
+	 * @throws CladosNyadException	This happens if the monad pair are not in the nyad
+	 */
+	public Nyad multiplyLeftward(Monad pKeep, Monad pUse) throws CladosMonadException, CladosNyadException {
+		if (!Monad.isReferenceMatch(pKeep, pUse)) 				// Proceed only if they reference match.
+						throw new CladosMonadException(pKeep, "Monad pair fails reference match for multiplication onto left.");
+		
+		if (!this.has(pKeep) || !this.has(pUse))				// Proceed only if both monads in nyad.
+						throw new CladosNyadException(this, "Monad pair must be in nyad for multiplication onto left.");
+		
+		pKeep.multiplyRight(pUse);								// Only now can we do the deed.
+		monadList.remove(pUse);									// Right Monad is REMOVED HERE!
+		monadList.trimToSize();
+		resetFlags();											// Work out consequences
+
+		return this;
+	}
+
+	/**
+	 * This method takes a pair of monads (Use, keep) and multiplies the right one by the left one from the left.
+	 * When it is done, the right monad is changed and the left monad is removed from the nyad. Finding these monads
+	 * is the task of this method... then it hands off to the similarly named method that accepts the monads directly.
+	 * <br><br>
+	 * @param pKeep	int Index for the monad to be altered by multiplication. Operand
+	 * @param pUse	int Index for the monad to DO the alteration bymultiplication. Operator
+	 * @throws CladosMonadException	This happens if the monad pair fail a reference match test
+	 * @throws CladosNyadException	This happens if the monad pair are not in the nyad
+	 * @return Nyad this nyad after the alteration.
+	 * 
+	 */
+	public Nyad multiplyRightward(int pKeep, int pUse) throws CladosNyadException, CladosMonadException {
+		if (validateMIndex(pKeep) & validateMIndex(pUse)) 					// Check for monad list out of bounds errors.
+						multiplyRightward(monadList.get(pUse), monadList.get(pKeep));
+		else 			throw new IndexOutOfBoundsException("Symmetric Compression out of range error");
+
+		return this;
+	}
+
+	/**
+	 * This method takes a pair of monads (Use, keep) and multiplies the right one by the left one from the left.
+	 * When it is done, the right monad is changed and the left monad is removed from the nyad.
+	 * <br><br>
+	 * @param pUse 	Monad to DO the alteration bymultiplication. Operator
+	 * @param pKeep Monad to be altered by multiplication. Operand
+	 * @return Nyad	after the multiplication is complete and the 'use' monad removed
+	 * @throws CladosMonadException	This happens if the monad pair fail a reference match test
+	 * @throws CladosNyadException	This happens if the monad pair are not in the nyad
+	 */
+	public Nyad multiplyRightward(Monad pUse, Monad pKeep) throws CladosMonadException, CladosNyadException {
+		if (!Monad.isReferenceMatch(pUse, pKeep)) 				// Proceed only if they reference match.
+						throw new CladosMonadException(pUse, "Monad pair fails reference match for multiplication onto right.");
+		
+		if (!this.has(pUse) || !this.has(pKeep))				// Proceed only if both monads in nyad.
+						throw new CladosNyadException(this, "Monad pair must be in nyad for multiplication onto right.");
+
+		pKeep.multiplyLeft(pUse);								// Only now can we do the deed.
+		monadList.remove(pUse);									// Left Monad is REMOVED HERE!
+		monadList.trimToSize();
+		resetFlags();											// Work out consequences
+
+		return this;
+	}
+
+	/**
 	 * This method takes the Monad at the k'th position in the list and swaps it for
 	 * the one in the k-1 position if there is one there. If the index points to
 	 * the first Monad, this function silently returns with no pop action.
@@ -909,6 +1051,21 @@ public class Nyad implements Modal {
 			pop(key);
 		}
 		return this;
+	}
+
+	/**
+	 * Project the monad onto the algebra offered. The end result is the monad using the offered algebra
+	 * <br><br>
+	 * The two algebras must share the same basis. If they do not, this method silently does nothing.
+	 * <br><br>
+	 * @param pUse Algebra onto which pKeep is to be projected.
+	 * @param pKeep Monad to be projected onto pUse
+	 * @return Monad which has been pressed into the other algebra
+	 */
+	public Monad projectOnto(Monad pKeep, Algebra pUse) {
+		if (pKeep.getAlgebra().getBasis().equals(pUse.getBasis()))
+			return pKeep.setAlgebra(pUse);
+		return pKeep;
 	}
 
 	/**
@@ -987,6 +1144,107 @@ public class Nyad implements Modal {
 	}
 
 	/**
+	 * This method takes a pair of monads (keep, use) and multiplies the left one by the right one from the left
+	 * and then again with the reversed right one from the right. Symbolically: (Right)(Left)(Right.reservse).
+	 * Finding these monads is the task of this method... then it hands off to the similarly named method that 
+	 * accepts the monads directly.  When it is done, the left monad is changed and the right monad is removed from the nyad.
+	 * <br><br>
+	 * @param pKeep Monad to be altered by multiplication. Operand
+	 * @param pUse 	Monad to DO the alteration bymultiplication. Operator
+	 * @return Nyad	after the multiplication is complete and the 'use' monad removed
+	 * @throws CladosMonadException	This happens if the monad pair fail a reference match test
+	 * @throws CladosNyadException	This happens if the monad pair are not in the nyad
+	 */
+	public Nyad sandwich(int pKeep, int pUse) throws CladosMonadException, CladosNyadException {
+		if (validateMIndex(pKeep) & validateMIndex(pUse)) 					// Check for monad list out of bounds errors.
+						sandwich(monadList.get(pKeep), monadList.get(pUse));
+		else 			throw new IndexOutOfBoundsException("Sandwich conjugation out of range error");
+
+		return this;
+	}
+
+	/**
+	 * This method takes a pair of monads (keep, use) and multiplies the left one by the right one from the left
+	 * and then again with the reversed right one from the right. Symbolically: (Right)(Left)(Right.reservse).
+	 * When it is done, the left monad is changed and the right monad is removed from the nyad.
+	 * <br><br>
+	 * @param pKeep Monad to be altered by sandwich. Operand
+	 * @param pUse 	Monad to DO the alteration by sandwich. Operator
+	 * @return Nyad	after the multiplication is complete and the 'use' monad removed
+	 * @throws CladosMonadException	This happens if the monad pair fail a reference match test
+	 * @throws CladosNyadException	This happens if the monad pair are not in the nyad
+	 */
+	public Nyad sandwich(Monad pKeep, Monad pUse) throws CladosMonadException, CladosNyadException {
+		if (!Monad.isReferenceMatch(pKeep, pUse)) 				// Proceed only if they reference match.
+						throw new CladosMonadException(pKeep, "Monad pair fails reference match for sandwich multiplication.");
+		
+		if (!this.has(pKeep) || !this.has(pUse))				// Proceed only if both monads in nyad.
+						throw new CladosNyadException(this, "Monad pair must be in nyad for sandwich multiplication.");
+		
+		(pKeep.multiplyLeft(pUse)).multiplyRight(pUse.reverse());	// Only now can we do the deed.
+		monadList.remove(pUse);									// Right Monad is REMOVED HERE!
+		monadList.trimToSize();
+		resetFlags();											// Work out consequences
+
+		return this;
+	}
+
+	/**
+	 * This method takes a pair of monads (keep, use) and multiplies the left one by the right one from the left
+	 * and then again with the reversed right one from the right. Symbolically: (Right)(Left)(Right.reservse).
+	 * Finding these monads is the task of this method... then it hands off to the similarly named method that 
+	 * accepts the monads directly.  When it is done, the left monad is changed and the right monad is removed from the nyad.
+	 * <br><br>
+	 * @param pKeep 	Monad to be altered by multiplication. Operand
+	 * @param pUse 		Monad to DO the alteration bymultiplication. Operator
+	 * @param pSource	Nyad that is the source of the pUse Monad. 
+	 * @return Nyad		after the multiplication is complete and the 'use' monad removed
+	 * @throws CladosMonadException	This happens if the monad pair fail a reference match test
+	 * @throws CladosNyadException	This happens if the monad pair are not in the nyad
+	 */
+	public Nyad sandwich(int pKeep, int pUse, Nyad pSource) throws CladosMonadException, CladosNyadException {
+		if (pSource == null)															// Check 'use' monad is in source nyad.
+						throw new CladosNyadException(this, "Source nyad needed for this sandwich multiplication."); 
+		else if (this.validateMIndex(pKeep) & pSource.validateMIndex(pUse)) 			// Check for monad list out of bounds errors.
+						sandwich(monadList.get(pKeep), pSource.getMonadAt(pUse), pSource);
+		else 			throw new IndexOutOfBoundsException("Sandwich conjugation out of range error");
+
+		return this;
+	}
+
+	/**
+	 * This method takes a pair of monads (keep, use) and multiplies the left one by the right one from the left
+	 * and then again with the reversed right one from the right. Symbolically: (Right)(Left)(Right.reservse).
+	 * When it is done, the left monad is changed and the right monad is removed from its nyad source.
+	 * <br><br>
+	 * At present, this method treats reverse() as a cheap inverse(). What we really want is the GP reciprocal.
+	 * <br><br>
+	 * @param pKeep 	Monad to be altered by sandwich. Operand
+	 * @param pUse 		Monad to DO the alteration by sandwich. Operator
+	 * @param pSource	Nyad that is the source of the pUse Monad. 
+	 * @return Nyad		this nyad after the multiplication is complete and the 'use' monad removed from the source
+	 * @throws CladosMonadException	This happens if the monad pair fail a reference match test
+	 * @throws CladosNyadException	This happens if the monad pair are not in the nyad
+	 */
+	public Nyad sandwich(Monad pKeep, Monad pUse, Nyad pSource) throws CladosMonadException, CladosNyadException {
+		if (pSource == null)									// Check 'use' monad is in source nyad.
+						throw new CladosNyadException(this, "Source nyad needed for this sandwich multiplication."); 
+
+		if (!Monad.isReferenceMatch(pKeep, pUse)) 				// Proceed only if they reference match.
+						throw new CladosMonadException(pKeep, "Monad pair fails reference match for sandwich multiplication.");
+		
+		if (!this.has(pKeep) || !pSource.has(pUse))				// Proceed only if both monads in nyad.
+						throw new CladosNyadException(this, "Monad pair must be in nyad for sandwich multiplication.");
+		
+		(pKeep.multiplyLeft(pUse)).multiplyRight(pUse.reverse());	// Only now can we do the deed.
+		pSource.remove(pUse);									// Right Monad is REMOVED AT SOURCE HERE!
+		monadList.trimToSize();
+		resetFlags();											// Work out consequences
+
+		return this;
+	}
+
+	/**
 	 * Nyad Scaling: Pick a monad and scale it by the magnitude provided. Only one monad can 
 	 * be scaled within a nyad at a time. Note that a request to scale a monad that cannot be 
 	 * found in the list results in no action and no exception.
@@ -997,8 +1255,7 @@ public class Nyad implements Modal {
 	 * @return Nyad after the monads at the offered index has been scaled
 	 */
 	public <T extends ProtoN & Field & Normalizable> Nyad scale(int pIndex, T pMag) {
-		if (validateMIndex(pIndex))
-			monadList.get(pIndex).scale(pMag);
+		if (validateMIndex(pIndex))			monadList.get(pIndex).scale(pMag);
 		return this;
 	}
 
@@ -1073,6 +1330,31 @@ public class Nyad implements Modal {
 	}
 
 	/**
+	 * Monads that share an algebra are 'added'. Only one monad per algebra is kept after all is said and done. The algebra list 
+	 * is used to search for monads in the list. When two are more are found, a new monad is created that is a sum of all the others. 
+	 * When only one is found, it is simply copied. As a result of this, an entirely new list is created and the old one replaced.
+	 * <br><br>
+	 * @return Nyad after the algebra sharing modes are added as weights.
+	 */
+	public Nyad weight() {
+		if (monadList.size() == 0)	return this;
+		ArrayList<Monad> newMonads = new ArrayList<>(monadList.size());
+		algebraStream().forEach(alg -> {								//Stream through algebras in the algebra list
+			int tHop = find(alg);										//index of first monad at the algebra
+			Monad tCopy = GBuilder.copyOfMonad(getMonadAt(tHop));		//Yep. Copy of the first monad at the algebra
+			while (findNext(alg, tHop) >= 0){							//There exists a next monad at the algebra
+				tCopy.add(getMonadAt(findNext(alg, tHop)));				//add it to the working copy
+				tHop = findNext(alg, tHop);								//and hop along the list to the next monad at the algebra
+			}
+			newMonads.add(tCopy);										//Append the sum at the algebra to newMonads list
+		});
+		newMonads.trimToSize();
+		monadList = newMonads;											//Summation operation complete, so replace the monad list
+		resetFlags();													//and reset flags and algebra list.		
+		return this;
+	}
+
+	/**
 	 * Set the Foot for the nyad using this method. A Foot merely labels where an
 	 * algebra is expected to be tangent to an underlying manifold.
 	 * <br>
@@ -1101,8 +1383,7 @@ public class Nyad implements Modal {
 	 * This method checks the offered integer to determine if it is out of bounds with respect to the monad list.
 	 */
 	private boolean validateAIndex(int pHere) {
-		if (pHere >= 0 & pHere < algebraList.size())
-			return true;
+		if (pHere >= 0 & pHere < algebraList.size())	return true;
 		return false;
 	}
 
@@ -1110,8 +1391,7 @@ public class Nyad implements Modal {
 	 * This method checks the offered integer to determine if it is out of bounds with respect to the monad list.
 	 */
 	private boolean validateMIndex(int pHere) {
-		if (pHere >= 0 & pHere < monadList.size())
-			return true;
+		if (pHere >= 0 & pHere < monadList.size())		return true;
 		return false;
 	}
 }

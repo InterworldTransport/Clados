@@ -29,10 +29,9 @@ import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.UUID;
 import java.util.stream.IntStream;
-import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
 import static org.interworldtransport.cladosG.CladosConstant.*;
@@ -57,22 +56,9 @@ import static org.interworldtransport.cladosG.CladosConstant.*;
  * immutable once constructed correctly. Same goes for the Blades contained in
  * the ArrayList.
  * <br><br>
- * Blade keys are now stored inside the Blades. There is no separate array for
- * them in the Basis. The primary use for keys is sorting the Blades and
- * detecting which blade is found at the head of the list for each grade. This
- * is useful when multiplying multivectors that are sparsely populated in terms
- * of their coefficients. The multiplication algorithm can skip over grades not
- * present in the multivector and skip potentially large blocks in the sums with
- * vanishing contributions. However, sparseness is detected using a
- * multivector's key and NOT a Blade's key. Once Blades are sorted into a basis,
- * blade keys are only used to name them in maps.
- * <br><br>
- * NOTE that Blade keys are currently kept as long integers. The key for a
- * pscalar in a 14 generator basis is 2234152501943160L. For 15 generator
- * algebras the key is 81985529216486896L. Long integers can't hold keys much
- * larger than that. At some point keys will shift to Java's BigInteger class
- * and impose another performance penalty. Not yet, though. Best practice would
- * be to avoid computations demanding heavy use of blade keys.
+ * Each Blade carries a zero-based order rank. The rank orders blades first by
+ * grade and then lexicographically by generator ordinal, which allows the Basis
+ * to derive both a blade's index and each grade's starting index without a map.
  * <br><br>
  * The data in this class is stored in objects instead of arrays of primitives.
  * This is intentional. Doing so allows a system to lay them out in memory in
@@ -91,13 +77,9 @@ import static org.interworldtransport.cladosG.CladosConstant.*;
  * CladosConstant class and recompile.
  * <br><br>
  * There IS a sort buried in the constructor for a Basis. After Blades are
- * generated using the private powerSet method, they are sorted on the 'natural
- * order'. Blades implement Comparable and use their keys for compareTo(). THAT
- * is why blade keys are now buried in Blade objects. Doing so enables one line
- * of code here to use Java's Collections class to decide what sorting algorithm
- * to use. That means this class no longer implements its own sort algorithm. It
- * is likely the developer community is much better at writing sort algorithms,
- * so this is recognition of that reality.
+ * generated using the private powerSet method, they are sorted by their order
+ * ranks. This preserves contiguous grades while making each rank equal to the
+ * blade's zero-based position in the completed Basis.
  * <br><br>
  * This class probably should be implemented as a Java enumeration. It might be
  * some day. The problem with that is construction time scales as O(N^2).
@@ -113,7 +95,7 @@ import static org.interworldtransport.cladosG.CladosConstant.*;
  * @version 2.0
  * @author Dr Alfred W Differ
  */
-public final class Basis implements CanonicalBasis {
+public final class Basis implements CanonicalBasis, Comparable<Basis> {
 
 	/**
 	 * This is just a factory method to help name a particular constructor. It is
@@ -137,13 +119,15 @@ public final class Basis implements CanonicalBasis {
 		return new Basis(mxBlade); 
 	}
 
-	/*
-	 * Deliver the powerset of generators present in the pscalar of a basis. Members
-	 * of this set ARE the other blades.
-	 * <br>
+	/**
+	 * Deliver the powerset of generators present in the pscalar of a basis. Members of this set ARE the other blades.
+	 * <br><br>
 	 * This is O(n^2), so improvements here matter.
+	 * <br><br>
+	 * @param inSet is a set of generators (essentially a pscalar) to use in making a powerset
+	 * @return Set of EnumSets of Generators. Each enumset is a blade, so the set is a basis
 	 */
-	private final static Set<EnumSet<Generator>> powerSet(Set<Generator> inSet) {
+	protected final static Set<EnumSet<Generator>> powerSet(Set<Generator> inSet) {
 		Set<EnumSet<Generator>> sets = new HashSet<EnumSet<Generator>>(inSet.size(), 0.75f);
 		if (inSet.isEmpty()) {
 			sets.add(EnumSet.noneOf(Generator.class));
@@ -167,10 +151,10 @@ public final class Basis implements CanonicalBasis {
 	 * associated with an algebra. The list size is ALWAYS bladeCount which is
 	 * ALWAYS 2^(# of generators available). Also, the list is ALWAYS ordered such
 	 * that Blade keys ascend as one iterates along the list.
-	 * <br>
+	 * <br><br>
 	 * Every list entry is a blade. ArrayList DOES allow for null entries, but
 	 * methods in this class MUST prevent that from happening.
-	 * <br>
+	 * <br><br>
 	 * While modern lingo refers to this as the canonical basis, Ken Greider tended
 	 * to describe it as the EDDINGTON BASIS. The reason for that comes from the
 	 * physical interpretation which he felt traced to Eddington. Greider preferred
@@ -181,7 +165,7 @@ public final class Basis implements CanonicalBasis {
 	 * used if there is a chance of confusing an algebra's "Generator Basis" with
 	 * the basis of the vector space spanned by all the blades.
 	 */
-	private final ArrayList<Blade> bladeList;
+	protected final ArrayList<Blade> bladeList;
 
 	/**
 	 * This integer is the number of grades in the algebra. It is one more than the
@@ -194,14 +178,14 @@ public final class Basis implements CanonicalBasis {
 	 * The difference from grade k to k+1 is binomial(GradeCount-1, k) =
 	 * (GradeCount-1)! / (k! * ((GradeCount-1)-k)!) GradeRange[j] is the first
 	 * position for a blade of grade j.
-	 * <br>
+	 * <br><br>
 	 * This list enables the CladosG library to avoid implementing a factorial
 	 * method to repeatedly calculate binomial coefficients. Construction of the
 	 * basis provides the information, so for the sake of efficiency they are 
 	 * stored here for later use.
-	 * <br>
+	 * <br><br>
 	 * The size of this list is always the same as the grade count.
-	 * <br>
+	 * <br><br>
 	 * grade 0: The first entry always points to the start as that is where the
 	 * first (and only) scalar blade is found.
 	 * <br>
@@ -212,30 +196,24 @@ public final class Basis implements CanonicalBasis {
 	 * grade N: The last entry always points to the blade that represents the
 	 * pscalar in the basis.
 	 * <br>
-	 * All other entries in this list are calculated using a Blade's key.
+	 * All entries are calculated from binomial coefficients for the number of
+	 * generators in the basis.
 	 */
 	private final ArrayList<Integer> gradeList;
 
 	/**
-	 * This map connects a Blade's internal key to its indexed location in the
-	 * basis. This map is what allows us to put the indexed position in the
-	 * multiplicaton table instead of the blade's key which is longer and would 
-	 * inflate the size of the Cayley table unnecessarily.
-	 * <br>
-	 * The index "1" always refers to the scalar (no generators blade) of the basis. 
-	 * The index 2^(p+q+r) always refers to the pscalar of the basis.
-	 * <br>
-	 * Nothing should be indexed at "0" because a "0" in the Cayley Table is used 
-	 * to refer to an outcome of products of degenerate generators.
+	 * Unique string (hopefully) that provides a machine readable name more likely
+	 * to be unique. Used by apps that need more than the human readable name to
+	 * avoid duplicating objects unnecessarily.
 	 */
-	private final TreeMap<Long, Integer> keyIndexMap;
+	protected final String uuid;
 
 	/**
 	 * This is the basic constructor. It takes the number of generators as its only
 	 * parameter. It can be instantiated on its own for demonstration purposes, but
 	 * it has no awareness of the addition and multiplication operations in an
 	 * algebra, so all it does is show the basis.
-	 * <br>
+	 * <br><br>
 	 * @param pGens byte This is the number of generators that make up the basis
 	 */
 	public Basis(byte pGens) {
@@ -251,20 +229,18 @@ public final class Basis implements CanonicalBasis {
 	 * @param pGen Generator that is the largest one in the set of generators to use to create the basis
 	 */
 	public Basis(Generator pGen) {
+		uuid = UUID.randomUUID().toString();
 		if (pGen != null) {
 			gradeCount = (byte) (pGen.ord + 1);									//Initializing starts here
 			gradeList = new ArrayList<Integer>(gradeCount);						//Exactly as many entries as basis grades
 			bladeList = new ArrayList<Blade>(1 << pGen.ord);					//Exactly as many entries as 2^(gradeCount-1)
-			keyIndexMap = new TreeMap<>();										//Relates the two blade keys
 			
 			switch (pGen.ord) {													//Now build the bladeList
 				case 1 -> {
-					bladeList.add(Blade.createScalarBlade(Generator.E1));		//One generator is easier
-					gradeList.add(Integer.valueOf(0));						//to set up manually rather
-					keyIndexMap.put(0L, 1);							//than use loops.
+					bladeList.add(Blade.createScalarBlade(Generator.E1));		//For one generator it is easier to unroll the set up
+					gradeList.add(Integer.valueOf(0));						//rather than use loops.
 					bladeList.add(Blade.createPScalarBlade(Generator.E1));
 					gradeList.add(Integer.valueOf(1));
-					keyIndexMap.put(1L, 2);
 					break;
 				}
 				default -> {													//Two or more generators -> use loops
@@ -272,51 +248,59 @@ public final class Basis implements CanonicalBasis {
 					TreeSet<Blade> sorted = new TreeSet<>(); 					//Natural order! This is how sort is avoided.
 					for (EnumSet<Generator> pG : powerSet(offer))				//Magic(!) creating every blade as a set
 						sorted.add(new Blade(pGen, pG)); 						//Adds in SORTED ORDER because... TreeSet
-					
-					sorted.iterator().forEachRemaining(blade -> { 				//Iterator works in ascending order causing
-						bladeList.add(blade); 									//bladeList to be in key ascending order
-						keyIndexMap.put(blade.key(), 							//as blades are added to key map.
-										Integer.valueOf(bladeList.indexOf(blade) + 1));
-					});
-																				//Now build the gradeList
-					gradeList.add(Integer.valueOf(0)); 						//First entry is 0-blade grade (scalar)
-					gradeList.add(Integer.valueOf(1)); 						//Second entry is 1-blade grade
-					IntStream.range(2, gradeCount - 1)			//IntStream handles 2-blade to pscalar-1
-						.forEachOrdered(i -> {gradeList.add(					//add starting indexes in order...
-							keyIndexMap.ceilingEntry(							//getting least key greater than or equal to
-									//Long.valueOf((long) Math.pow(gradeCount, i - 1))).getValue() - 1
-									pow(gradeCount, i - 1)).getValue() - 1		//a possible key slightly below or at the next grade
-							);
-						}); 													//keyIndexMap links a blade's bladeKey to its bladeIndex 
-																				//Useful for the Cayley table which stores bladeIndex values.
-					gradeList.add(getBladeCount() - 1); 						//Last entry is pscalar grade
+																				//The magic is in Blade's compareTo(Blade).
+					bladeList.addAll(sorted);
+					int gradeStart = 0;
+					for (int grade = 0; grade < gradeCount; grade++) {
+						gradeList.add(gradeStart);
+						gradeStart += Blade.binomial(pGen.ord, grade);
+					}
 				}
 			}
-		} else {
-			gradeCount = 1;
+		} else {																//This is the "no generators" option. Just scalars.
+			gradeCount = 1;														//It is easier to unroll the set up loops.
 			gradeList = new ArrayList<Integer>(gradeCount);
-			gradeList.add(Integer.valueOf(0));
+			gradeList.add(Integer.valueOf(0));								//Scalar start location. Defaults.
 			bladeList = new ArrayList<Blade>(1);
-			bladeList.add(Blade.createBlade((byte)0));
-			keyIndexMap = new TreeMap<>();
-			keyIndexMap.put(0L, 1);
+			bladeList.add(Blade.createBlade((byte)0));							//One Blade with maxGen = 0. Just a scalar.
 		}
 	}
 
 	/**
-	 * The stream returned contains blades that match the grade requested in the
-	 * parameter.
-	 * <br>
-	 * There are silent fail behaviors in this method. If the requested grade falls
-	 * outside the range expected in the basis, the returned stream will be empty.
-	 * This happens for negative grades and grades larger than the pscalar.
-	 * <br>
-	 * Otherwise, this method works simply filters what bladeStream() would produce
-	 * on blade.rank().
+	 * The stream returned contains blades that match the grade requested in the  parameter. It works like 
+	 * the full bladeStream() but with a filtering on blade.rank().
+	 * <br><br>
+	 * There are silent ways this method fails. If the input grade falls outside the range in the basis, the 
+	 * returned stream will be empty. This happens for negative grades and grades larger than the pscalar.
+	 * <br><br>
+	 * 
+	 * <br><br>
+	 * @param pIn byte identifying the grade of the blades to be streamed.
+	 * @return Stream of Blades of the correct grade in the basis.
 	 */
 	@Override
 	public Stream<Blade> bladeOfGradeStream(byte pIn) {
 		return bladeList.stream().filter(blade -> blade.rank() == pIn);
+	}
+
+	/**
+	 * The stream returned contains blades that match the grades requested in the mask parameter. Instead of
+	 * matching grade bytes, though, a boolean mask is sent that is long enough to cover all possible grades
+	 * in the bases. Where the mask array is true, that grade will be selected FOR in the stream. Where the 
+	 * mask array is false, that grade will be selected AGAINST (filtered out) in the stream.
+	 * <br><br>
+	 * There are silent fail behaviors in this method. If the mask sent does not have a length that matches 
+	 * the gradecount for the basis, an empty stream is returned. A null mask does the same thing. If all is
+	 * well with the mask, this method works simply filters what bladeStream() would produce. Another way to
+	 * look at it is it expands on what bladeOfGradeStream() produces by covering more than one grade.
+	 * <br><br>
+	 * @param pMask boolean mask array identifying the grades of the blades to be streamed.
+	 * @return Stream of Blades of the correct grades in the basis.
+	 */
+	public Stream<Blade> bladeOfGradesStream(boolean[] pMask) {
+		if (pMask == null || pMask.length != gradeCount)
+			return Stream.empty();
+    	return bladeList.stream().filter(blade -> pMask[blade.rank()]);
 	}
 
 	@Override
@@ -336,25 +320,27 @@ public final class Basis implements CanonicalBasis {
 	/**
 	 * Old-fashioned 'find' method that reports index location in the basis where a
 	 * Blade is found OR -1 if it wasn't found.
-	 * <br>
+	 * <br><br>
 	 * @param pIn Blade to be found
 	 * @return integer index pointing to element of a list containing the Blade OR
 	 *         -1 if the blade wasn't found.
 	 */
 	@Override
 	public int find(Blade pIn) {
-		if (!(pIn == null)) {
-			Integer loc = keyIndexMap.get(pIn.key());
-			if (!(loc == null))
-				return loc.intValue();
-		}
-		return -1;
+		if (pIn == null)
+			return -1;
+
+		int generators = gradeCount - 1;
+		if ((pIn.bitKey() >>> generators) != 0)
+			return -1;
+
+		return Blade.orderRank(pIn.bitKey(), generators) + 1;
 	}
 
 	/**
 	 * Return the number of independent blades in the basis. This is the same as the
 	 * linear dimension of an algebra that uses this basis.
-	 * <br>
+	 * <br><br>
 	 * @return int
 	 */
 	@Override
@@ -363,34 +349,12 @@ public final class Basis implements CanonicalBasis {
 	}
 
 	/**
-	 * There is a similar sounding method in the old basis that isn't being used, so
-	 * it is replaced by this one that returns the enumerated set of generators in
-	 * the requested blade.
-	 * <br>
-	 * BEWARE | This method used to throw an exception when the parameter was out of
-	 * range. Now it just returns an empty set of generators which will look like a
-	 * scalar blade to the unwary. This change allows for a possible silent fail
-	 * someone's code, but it also allows for non-exception handling approaches to
-	 * termination of loops and streams.
-	 * <br>
-	 * @param p1 integer pointing to the blade in the internal list
-	 * @return EnumSet of Generator representing the blade without the context
-	 *         necessary for knowing much about the enclosing space for the blade.
-	 */
-	@Override
-	public EnumSet<Generator> getBladeSet(int p1) {
-		if (this.validateBladeIndex(p1))
-			return bladeList.get(p1).getGenerators();
-		return EnumSet.noneOf(Generator.class);
-	}
-
-	/**
 	 * Return the number of grades in the basis. Since there is no geometry in the
 	 * basis this is a measure of the number of distinct generator subset types that
 	 * can be formed where the element count determines the type. Because the empty
 	 * set includes no generators, GradeCount will always be one more than the
 	 * number of generators.
-	 * <br>
+	 * <br><br>
 	 * @return byte
 	 */
 	@Override
@@ -401,7 +365,7 @@ public final class Basis implements CanonicalBasis {
 	/**
 	 * This method simply delivers the otherwise private grade range list. Useful
 	 * for testing purposes, but should be avoided as much as possible.
-	 * <br>
+	 * <br><br>
 	 * @return ArrayList of Integers A list of grades boxed as Integers.
 	 */
 	@Override
@@ -411,7 +375,7 @@ public final class Basis implements CanonicalBasis {
 
 	/**
 	 * Get an index to the first blade of grade specified by the parameter.
-	 * <br>
+	 * <br><br>
 	 * @param p1 byte This is for choosing which grade index range to return.
 	 * @return int Index within the basis where requested grade starts.
 	 */
@@ -423,16 +387,16 @@ public final class Basis implements CanonicalBasis {
 	}
 
 	/**
-	 * Return the long key for the blade at p1 in keyIndexMap.
-	 * <br>
+	 * Return the order rank for the blade at p1.
+	 * <br><br>
 	 * There is no telling what blade is at the indexed location.
-	 * This just returns the key for it assuming it is there.
-	 * <br>
-	 * @param p1 int This is the desired key for the value p1 .
-	 * @return long
+	 * This just returns its order rank if the index is valid.
+	 * <br><br>
+	 * @param p1 zero-based index of the blade in the basis
+	 * @return int
 	 */
 	@Override
-	public long getKey(int p1) {
+	public int getKey(int p1) {
 		if (this.validateBladeIndex(p1))
 			return bladeList.get(p1).key();
 		return -1;
@@ -445,7 +409,7 @@ public final class Basis implements CanonicalBasis {
 
 	/**
 	 * This is a special version of getGradeStart() that finds the highest grade.
-	 * <br>
+	 * <br><br>
 	 * @return int Index within the basis where pscalar grade starts.
 	 */
 	@Override
@@ -459,11 +423,9 @@ public final class Basis implements CanonicalBasis {
 	}
 
 	/**
-	 * Simple gettor method retrieves the Blade at the indexed position in the
-	 * Basis.
-	 * <br>
+	 * Simple gettor method retrieves the Blade at the indexed position in the Basis.
 	 * Note that a null can be returned from here if the index is out of range.
-	 * <br>
+	 * <br><br>
 	 * @param p1 integer index
 	 * @return Blade at the indexed position.
 	 */
@@ -480,73 +442,25 @@ public final class Basis implements CanonicalBasis {
 	}
 
 	@Override
+	public boolean hasBlade(Blade pB) {
+		return find(pB) > 0;
+	}
+
+	@Override
 	public int hashCode() {
 		return (int) getGradeCount();
 	}
 
 	@Override
-	public LongStream keyStream() {
-		return bladeList.stream().mapToLong(blade -> blade.key());
-	}
-
-	/**
-	 * This method produces a printable and parseable string that represents the
-	 * Basis in a human readable form. return String
-	 * <br>
-	 * @param pB The Basis to export as XML
-	 * @param indent String of 'tab' characters that help space the output correctly
-	 *               visually. It's not actually necessary except for human
-	 *               readability of the output.
-	 * @return String
-	 */
-	public static String toXMLString(Basis pB, String indent) {
-		if (indent == null)
-			indent = "\t\t\t\t\t\t";
-		StringBuilder rB = new StringBuilder(indent + "<Basis>\n");
-		// ------------------------------------------------------------------
-		rB.append(indent)
-			.append("\t<Grades count=\"")
-			.append(pB.getGradeCount() + "\">\n");
-		for (int k = 0; k <= pB.gradeCount - 2; k++) // loop to get all but the highest grade
-			rB.append(indent)
-				.append("\t\t<Grade number=\"")
-				.append(k)
-				.append("\" range=\"")
-				.append(pB.gradeList.get(k))
-				.append("-")
-				.append((pB.gradeList.get(k + 1) - 1))
-				.append("\" />\n");
-		// Handle last grade separate. There is no k+1 index for the largest grade
-		rB.append(indent)
-			.append("\t\t<Grade number=\"")
-			.append((pB.getGradeCount() - 1))
-			.append("\" range=\"")
-			.append(pB.gradeList.get(pB.gradeCount - 1))
-			.append("-")
-			.append(pB.gradeList.get(pB.gradeCount - 1))
-			.append("\" />\n");
-		rB.append(indent)
-			.append("\t</Grades>\n");
-		// ------------------------------------------------------------------
-		rB.append(indent)
-			.append("\t<Blades count=\"")
-			.append(pB.getBladeCount())
-			.append("\">\n");
-		for (int k = 0; k < pB.bladeList.size(); k++) // Appending blades
-			rB.append(Blade.toXMLString(pB.bladeList.get(k), indent + "\t\t"));
-		rB.append(indent)
-			.append("\t</Blades>\n");
-		// ------------------------------------------------------------------
-		rB.append(indent)
-			.append("</Basis>\n");
-		return rB.toString();
+	public IntStream keyStream() {
+		return bladeList.stream().mapToInt(Blade::key);
 	}
 
 	/**
 	 * This is a validator detects blade out of range issues. If one tries to name a
 	 * blade by its index, it is always possible for the offered integer to be out
 	 * of range.
-	 * <br>
+	 * <br><br>
 	 * @param pIn Short representing the integer index of the blade
 	 * @return boolean True if parameter in the supported range [0, bladeCount]
 	 */
@@ -559,7 +473,7 @@ public final class Basis implements CanonicalBasis {
 	 * This is a validator detects grade out of range issues. If one tries to name a
 	 * grade by its index, it is always possible for the offered integer to be out
 	 * of range.
-	 * <br>
+	 * <br><br>
 	 * @param pIn int representing the integer index of the grade
 	 * @return boolean True if parameter in the supported range [0, bladeCount]
 	 */
@@ -568,4 +482,15 @@ public final class Basis implements CanonicalBasis {
 		return (pIn >= SCALARGRADE & pIn < getGradeCount());
 	}
 
+	/**
+	 * This is probably good enough for comparison. If two bases have the same grade count
+	 * they are the same. I'm NOT trying to re-use Basis as a frame afterall.
+	 * <br><br>
+	 * @param pIn Basis the other Basis to compare to this one
+	 * @return int comparison of the two Bases
+	 */
+	@Override
+	public int compareTo(Basis pIn) {
+		return (getGradeCount() < pIn.getGradeCount()) ? -1 : (getGradeCount() > pIn.getGradeCount() ? 1 : 0);
+	}
 }

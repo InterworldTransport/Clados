@@ -6,18 +6,18 @@
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as
  * published by the Free Software Foundation, either version 3 of the
- * License, or (at your option) any later version. 
+ * License, or (at your option) any later version.
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU Affero General Public License for more details.<br><br>
- * 
- * Use of this code or executable objects derived from it by the Licensee 
+ *
+ * Use of this code or executable objects derived from it by the Licensee
  * states their willingness to accept the terms of the license. <br> <br>
- * 
+ *
  * You should have received a copy of the GNU Affero General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.<br> <br>
- * 
+ *
  * ------------------------------------------------------------------------ <br>
  * ---org.interworldtransport.cladosG.Blade<br>
  * ------------------------------------------------------------------------ <br>
@@ -25,43 +25,33 @@
 package org.interworldtransport.cladosG;
 
 import java.util.EnumSet;
-import java.util.Iterator;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-import static org.interworldtransport.cladosG.CladosConstant.*;
-
 /**
- * A Blade is essentially an outer product space built from 0 to many vectors.
- * If the vectors aren't parallel, the blade is of higher rank than a vector. At
- * this low level, though, there is no concept of an inner product, thus no
- * sense of 'parallel'. That leaves a blade as an ordered 'set' of distinct
- * directions and a few supporting elements including a long integer key useful
- * for comparisons and byte integer necessary for knowing how many possible
+ * A (@code Blade) is essentially an outer product space built from 0 to many vectors.If the vectors aren't parallel,
+ * the blade is of higher rank than a vector. At this low level, though, there is no concept of an inner product, thus no
+ * sense of 'parallel'. That leaves a blade as an ordered 'set' of distinct directions and a few supporting elements
+ * including an integer key useful for comparisons and byte integer necessary for knowing how many possible
  * directions might ever be added to this blade.
  * <br><br>
- * The directions are simply Generators from an enumeration class. They are kept
- * in an EnumSet which uses as its sense of order the same order generators are
- * enumerated in their class. At present, the supported number of 'directions'
+ * The directions are simply Generators from an enumeration class. They are kept in an EnumSet which uses as its sense of
+ * order the same order generators are enumerated in their class. At present, the supported number of 'directions'
  * is 0 to 15, so the enumeration class lists 15 possible generators.
  * <br><br>
- * The EnumSet keeps Generators in their natural order. If a new direction is
- * added, the EnumSet will handle it 'late' in the computational sense. In other
- * words, it doesn't matter where the new generator gets added. It matters ONLY
- * when generators are iterated later when establishing a product table or
- * generating a blade key. Iterators will always deliver directions in the same
- * order.
+ * The EnumSet keeps Generators in their natural order. If a new direction is added, the EnumSet will handle it 'late' in
+ * the computational sense. In other words, it doesn't matter where the new generator gets added. It matters ONLY when
+ * generators are iterated later when establishing a product table or generating a blade key. Iterators will always
+ * deliver directions in the same order.
  * <br><br>
- * For example, if a sub-manifold has six possible directions from a point, a
- * Blade will contain zero to six of them represented as generators E1 through
- * E6. If only 3 are in the Blade (making it a 3-blade) then ANY three will be
- * in the EnumSet. Perhaps E2, E3, E5. If the EnumSet is empty, zero directions
- * are contained and the blade represents a scalar.
+ * For example, if a sub-manifold has six possible directions from a point, a Blade will contain zero to six of them
+ * represented as generators E1 through E6. If only 3 are in the Blade (making it a 3-blade) then ANY three will be in the
+ * EnumSet. Perhaps E2, E3, E5. If the EnumSet is empty, zero directions are contained and the blade represents a scalar.
  * <br><br>
  * @version 2.0
  * @author Dr Alfred W Differ
  */
-public class Blade implements Comparable<Blade> {
+public class Blade implements CanonicalBlade, Comparable<Blade> {
 	/**
 	 * Nothing fancy here. Just giving a name to -1 for use when flipping signs when
 	 * generators are transposed. This is to make it clear WHY a sign flip occurs.
@@ -70,15 +60,12 @@ public class Blade implements Comparable<Blade> {
 	protected static final byte FLIP = -1;
 
 	/**
-	 * This method will try to deliver a Blade with one more generator in its
-	 * internal set. The new Blade will have its maximum generator ordinal raised
-	 * by 1 and then all the original generators are added to the set before 
-	 * the offered one is.
-	 * <br>
-	 * If the new Blade is too big, the old blade is return with no remark.
-	 * If the old Blade already had the generator, it comes back as a copy but with 
-	 * a higher maximum generator limit. 
+	 * This method will try to deliver a Blade with one more generator in its internal set. The maximum generator
+	 * will be set to the larger of the offered generator or the largest one in the blade being copied. If the old
+	 * Blade already had the generator, it comes back as a copy.
+	 * <br><br>
 	 * Note that once maxGen is set for a Blade it CANNOT be changed.
+	 * <br><br>
 	 * @param pB Blade offered to be augmented.
 	 * @param pG Generator offered to be added to pB.
 	 * @return Blade is returned, but there is a chance it is pB.
@@ -101,10 +88,9 @@ public class Blade implements Comparable<Blade> {
 	}
 
 	/**
-	 * This method is very similar to createBlade(byte) but because it uses an
-	 * full Blade it can bypass the safety check for support validity. The
-	 * Generator enumeration is assumed to have ONLY generators that can be
-	 * supported by internal representations of blades, bases, and products.
+	 * This method is very similar to createBlade(byte) but because it uses an full Blade it can bypass the
+	 * safety check for support validity. The Generator enumeration is assumed to have ONLY generators that
+	 * can be supported by internal representations of blades, bases, and products.
 	 * <br>
 	 * @param pB This is the Blade that will be copied.
 	 * @return Blade that references all the same generators as the offered one.
@@ -114,24 +100,31 @@ public class Blade implements Comparable<Blade> {
 	}
 
 	/**
-	 * This method is very similar to createBlade(byte) but because it uses an
-	 * actual generator it can bypass the safety check for support validity. The
-	 * Generator enumeration is assumed to have ONLY generators that can be
-	 * supported by internal representations of blades, bases, and products.
-	 * <br>
+	 * This method is very similar to createBlade(byte) but because it uses an actual generator it can bypass
+	 * the safety check for support validity.
+	 * <br><br>
 	 * @param pGen This points to the highest generator that could be used.
 	 * @return Blade with one generator contained and a max set at the same generator.
 	 */
 	public final static Blade createBlade(Generator pGen) {
+		return (new Blade(pGen));	 //Makes 0-blade then a 1-blade with pGen
+	}
+
+	/**
+	 * This method is very similar to createBlade(byte) but because it uses an actual generator it can bypass
+	 * the safety check for support validity.
+	 * <br><br>
+	 * @param pGen This points to the highest generator that could be used.
+	 * @return Blade with one generator contained and a max set at the same generator.
+	 */
+	public final static Blade createBladePlus(Generator pGen) {
 		return (new Blade(pGen)).add(pGen);	 //Makes 0-blade then a 1-blade with pGen
 	}
-	
+
 	/**
-	 * This method is very similar to createPScalarBlade(byte) but because it uses
-	 * an actual generator it can bypass the safety check for support validity. The
-	 * Generator enumeration is assumed to have ONLY generators that can be
-	 * supported by internal representations of blades, bases, and products.
-	 * <br>
+	 * This method is very similar to createPScalarBlade(byte) but because it uses an actual generator it can
+	 * bypass the safety check for support validity.
+	 * <br><br>
 	 * @param pGen This points to the highest generator that could be used.
 	 * @return Blade with all generators contained. Basically, a pscalar in the
 	 *         implied space.
@@ -156,18 +149,6 @@ public class Blade implements Comparable<Blade> {
 	}
 
 	/**
-	 * Simple grade tester. Does the Blade contain 'n' generators?
-	 * <br>
-	 * @param blade Blade to be tested
-	 * @param n     grade value
-	 * @return TRUE if the blade has a number of generators matching the grade value
-	 *         being tested. FALSE otherwise.
-	 */
-	public final static boolean isNBlade(Blade blade, byte n) {
-		return blade.rank() == n;
-	}
-
-	/**
 	 * Simple grade tester. Does the Blade contain ALL generators for the implied
 	 * container basis?
 	 * <br>
@@ -179,7 +160,7 @@ public class Blade implements Comparable<Blade> {
 	 *         FALSE otherwise.
 	 */
 	public final static boolean isPScalar(Blade blade) {
-		return (blade.rank() == blade.maxGenerator());
+		return CanonicalBlade.isNBlade(blade, blade.maxGenerator());
 	}
 
 	/**
@@ -192,91 +173,20 @@ public class Blade implements Comparable<Blade> {
 	 * @return TRUE if the blade has no generators. FALSE otherwise.
 	 */
 	public final static boolean isScalar(Blade blade) {
-		return blade.getGenerators().isEmpty();
-	}
-
-	/**
-	 * This method produces a printable and parseable string that represents the
-	 * Blade in a human readable form.
-	 * <br>
-	 * This variation uses a Generator's ordinal to name it in the generator list.
-	 * <br>
-	 * @param blade  The Blade to be exported to XML.
-	 * @param indent String of 'tab' characters that help space the output correctly
-	 *               visually. It's not actually necessary except for human
-	 *               readability of the output.
-	 * @return String The XML formated String representing the Blade.
-	 */
-	public final static String toXMLOrdString(Blade blade, String indent) {
-		if (indent == null)
-			indent = "\t\t\t\t\t\t\t\t";
-		StringBuilder rB = new StringBuilder();
-		rB.append(indent)
-			.append("<Blade key=\"")
-			.append(blade.key())
-			.append("\" bitKey=\"0b");
-		int pad = blade.maxGen - Integer.toBinaryString(blade.bitKey()).length();
-		while (pad>0) {
-			rB.append("0");
-			pad--;
-		}
-		rB.append(Integer.toBinaryString(blade.bitKey()))
-			.append("\" sign=\"")
-			.append(blade.sign())
-			.append("\" generators=\"");
-
-		blade.getGenerators().stream().forEachOrdered(gen -> rB.append(gen.ord).append(","));
-
-		if (blade.rank() > 0)
-			rB.deleteCharAt(rB.length() - 1);
-		rB.append("\" />\n");
-		return rB.toString();
-	}
-
-	/**
-	 * This method produces a printable and parseable string that represents the
-	 * Blade in a human readable form.
-	 * <br>
-	 * This variation uses a Generator's name in the generator list.
-	 * <br>
-	 * @param blade  The Blade to be exported to XML.
-	 * @param indent String of 'tab' characters that help space the output correctly
-	 *               visually. It's not actually necessary except for human
-	 *               readability of the output.
-	 * @return String The XML formated String representing the Blade.
-	 */
-	public final static String toXMLString(Blade blade, String indent) {
-		if (indent == null)
-			indent = "\t\t\t\t\t\t\t\t";
-		StringBuilder rB = new StringBuilder();
-		rB.append(indent)
-			.append("<Blade key=\"")
-			.append(blade.key())
-			.append("\" bitKey=\"0b");
-		int pad = blade.maxGen - Integer.toBinaryString(blade.bitKey()).length();
-			while (pad>0) {
-				rB.append("0");
-				pad--;
-			}
-		rB.append(Integer.toBinaryString(blade.bitKey()))
-			.append("\" sign=\"")
-			.append(blade.sign())
-			.append("\" generators=\"");
-
-		blade.getGenerators().stream().forEachOrdered(g -> rB.append(g.toString()).append(","));
-
-		if (blade.getGenerators().size() > 0)
-			rB.deleteCharAt(rB.length() - 1);
-		rB.append("\" />\n");
-		return rB.toString();
+		return CanonicalBlade.isNBlade(blade, (byte) 0);
 	}
 
 	/**
 	 * bitKey is the base-2 representation of the blade's generators.
-	 * <br>
+	 * <br><br>
 	 * For example... a blade using E2 will have +2 added to the bitKey because the
 	 * ordinal for E2 is 2 and the key builder method adds (1<<(E2.ord -1)) for this
 	 * generator. For E5 (ord=5) bitKey picks up a contribution of 2^4.
+	 * <br><br>
+	 * This bitKey is also the internal representation of genSet (the enumerated
+	 * generators) since the Generator Enum class has less than 64 elements in it.
+	 * We could use genSet's long bitmask to replace bitKey, but it isn't visible
+	 * and would break if someone ever tries more than 64 generators some day.
 	 */
 	private int bitKey = 0;
 
@@ -289,21 +199,10 @@ public class Blade implements Comparable<Blade> {
 	private EnumSet<Generator> genSet;
 
 	/**
-	 * This is the old key representing the blade that is sure to increase in a way
-	 * that ensures the correct sort order in comparisons between blades. This
-	 * sorting happens most often when constructing a basis.
-	 * <br><br>
-	 * The bitKey can also be used but k-blades that use the same generators from
-	 * different spaces with different sized pscalars will have the same key. 
-	 * This key does not suffer that duplication because the exponential base uses
-	 * the ordinal+1 from the largest generator instead of base two.
-	 * <br><br>
-	 * Sum on Math.pow( maxGen+1, a digit location -1 ) VS (1 << (digit location - 1))
-	 * <br>
-	 * Look it up in the code of the private makeKey() method.
-	 * <br><br>
+	 * This is the zero-based position of this blade in the grade-first,
+	 * lexicographic ordering of blades for the space defined by maxGen.
 	 */
-	private long key = 0L;
+	private int key = 0;
 
 	/**
 	 * This is the maximum expected size of the internal EnumSet for the blade. It
@@ -312,22 +211,29 @@ public class Blade implements Comparable<Blade> {
 	 * <br>
 	 * Once set, this value should never change.
 	 */
-	private final byte maxGen; // This should be gradeCount-1 in a related basis
+	protected final byte maxGen; // This should be gradeCount-1 in a related basis
 
 	/**
 	 * This byte integer would be a single bit as it is never expected to be
 	 * anything other than +1 or -1. It represents whether the blade has been
 	 * inverted or not. Blades do NOT have a sense of magnitude, so this inversion
 	 * is ONLY about the order of the generators in the EnumSet.
-	 * <br>
+	 * <br><br>
 	 * When this is +1, the blade is assumed to be in a state where the EnumSet
 	 * represents the natural order of generators OR in a state where an even number
 	 * of transpositions have occurred (after all pairs of transpostions that would
 	 * cancel each other are removed) away from the natural order.
-	 * <br>
+	 * <br><br>
 	 * When this is -1, the blade is assumed to be in a state where the EnumSet
 	 * represents an odd number of transpositions (after canceling pairs are
 	 * removed) away from the natural order of the generators in the set.
+	 * <br><br>
+	 * The ONLY time this sign changes is when a Cayley table in constructed in the
+	 * GProduct class. The BladeDuet class handles generator manipulation and passes
+	 * information back to its consumer through a Blade. If that blade's sign is
+	 * examined, it informs the consumer whether the generator permutation is even,
+	 * odd, or collapsed to ZERO because of degenerate generator pairs. Beyond this
+	 * short-lived use, a blade's sign is ignored.
 	 */
 	private byte sign = 1;
 
@@ -340,56 +246,65 @@ public class Blade implements Comparable<Blade> {
 		maxGen = pB.maxGenerator();
 		genSet = EnumSet.noneOf(Generator.class);
 		genSet.addAll(pB.getGenerators());
-		sign = pB.sign();
 		key = pB.key();
 		bitKey = pB.bitKey();
 	}
 
 /**
-	 * This is a copy constructor that builds an identical blade, but with
-	 * a maximum generator size just big enough to make room for adding the 
-	 * offered generator.
-	 * <br>
-	 * IF the new blade would be bigger than the maximum supported size then 
-	 * a copy of pB is constructed instead.
-	 * <br>
+	 * This is a copy constructor that builds an identical blade, but with a maximum generator size just big enough
+	 * to make room for adding the offered generator.
+	 * <br><br>
+	 * IF the new blade would be bigger than the maximum supported size then a copy of pB is constructed instead.
+	 * <br><br>
 	 * @param pB The Blade to copy
 	 * @param pGen The Generator to add to the list.
 	 */
 	public Blade(Blade pB, Generator pGen) {
 		genSet = EnumSet.noneOf(Generator.class);
 		genSet.addAll(pB.getGenerators());
-		if (pGen.ord <= pB.maxGenerator() + 1 && pB.maxGenerator() < GENERATOR_MAX.ord) {
-			maxGen = (byte) (pB.maxGenerator() + 1);
-			genSet.add(pGen);
-		} else maxGen = (byte) (pB.maxGenerator());
-		sign = pB.sign();
-		key = pB.key();
-		bitKey = pB.bitKey();
+
+		if (genSet.stream().anyMatch(e -> e.ord >= pGen.ord))	//pGen not larger than a generator in the blade
+				maxGen = pB.maxGenerator();						//so preserve pB's max geneator
+		else 	maxGen = pGen.ord;								//or use pGen AS the max generator
+
+		if (!genSet.contains(pGen))
+			genSet.add(pGen);									//Now append pGen
+
+		makeKey();
 	}
 
 	/**
-	 * This is a minimal constructor that establishes the blade's future expectations 
-	 * regarding how many generators it might have to add to the set. This one is SO
-	 * minimal it winds up on its own producing a scalar blade, but with room to expand.
+	 * Simple constructor that establishes a SCALAR BLADE with room to expand up to as many generators as the offered integer.
 	 * <br><br>
-	 * If the byte offered is outside the supported range, a blade with only room for 
-	 * a scalar will be generated.
+	 * The constructor converts the offered byte intger to a Generator and then calls the constructor that uses a Generator.
+	 * If the byte offered is outside the supported range, a scalar blade with only room for a scalar will be generated.
 	 * <br><br>
-	 * @param pMaxGen byte integer for the number of possible directions that might
-	 *                appear in this blade.
+	 * @param pMaxGen byte integer for the number of possible directions that might appear in this blade.
 	 */
-	public Blade(byte pMaxGen) {		
-		genSet = EnumSet.noneOf(Generator.class);
-		maxGen = (CanonicalBasis.validateSize(pMaxGen)) ? pMaxGen : 0;
+	public Blade(byte pMaxGen) {
+		this(Generator.get(pMaxGen));
 	}
 
 	/**
-	 * This is a maximal constructor that establishes the blade's future maxGen
-	 * expectations AND provides an array of directions to load into the blade.
-	 * <br>
-	 * @param pGen Generator used to get ordinal for the number of possible 
-	 * 				directions that might appear in this blade.
+	 * Simplest constructor that establishes a SCALAR BLADE by naming the largest generator that will ever be used within it.
+	 * <br><br>
+	 * If the generator offered is null, a scalar blade with only room for a scalar will be generated.
+	 * <br><br>
+	 * @param pMaxGen Generator that is the largest of the possible directions that might appear in this blade.
+	 */
+	public Blade(Generator pMaxGen) {
+		genSet = EnumSet.noneOf(Generator.class);
+		if (pMaxGen != null) 	maxGen = pMaxGen.ord;
+		else 					maxGen = 0;
+		key = 0;
+		bitKey = 0;
+	}
+
+	/**
+	 * This is a maximal constructor that establishes the blade's future maxGen expectations AND provides an array of
+	 * directions to load into the blade.
+	 * <br><br>
+	 * @param pGen Generator used to get ordinal for the number of possible directions that might appear in this blade.
 	 * @param pDirs  Contains an enumset of generators to append to the blade.
 	 */
 	public Blade(Generator pGen, EnumSet<Generator> pDirs) {
@@ -399,11 +314,10 @@ public class Blade implements Comparable<Blade> {
 	}
 
 	/**
-	 * This is a maximal constructor that establishes the blade's future maxGen
-	 * expectations AND provides an array of directions to load into the blade.
-	 * <br>
-	 * @param pMaxGen byte integer for the number of possible directions that might
-	 *                appear in this blade.
+	 * This is a maximal constructor that establishes the blade's future maxGen expectations AND provides an array of
+	 * directions to load into the blade.
+	 * <br><br>
+	 * @param pMaxGen byte integer for the number of possible directions that might appear in this blade.
 	 * @param pDirs  Contains an enumset of generators to append to the blade.
 	 */
 	public Blade(byte pMaxGen, EnumSet<Generator> pDirs) {
@@ -424,20 +338,6 @@ public class Blade implements Comparable<Blade> {
 		this(pMaxGen);
 		Stream.of(pDirs).forEach(g -> genSet.add(g));
 		makeKey();
-	}
-
-	/**
-	 * Simplest constructor that establishes a Blade by naming directly the largest
-	 * generator that will ever be used within it. This sets the internal size
-	 * without having to validate an integer passed in to determine if it is in the
-	 * supported range because Generator enumeration is assumed ALL supported.
-	 * <br>
-	 * @param pMaxGen Generator that is the largest of the possible directions that
-	 *                might appear in this blade.
-	 */
-	public Blade(Generator pMaxGen) {
-		genSet = EnumSet.noneOf(Generator.class);
-		maxGen = pMaxGen.ord;
 	}
 
 	/**
@@ -512,63 +412,37 @@ public class Blade implements Comparable<Blade> {
 	}
 
 	/**
-	 * The method needs to be as efficient as possible because it is used in comparators.
-	 * It determines the sort order of blades in a basis, thus the streaming order for
-	 * coefficients in a Scale.
-	 * <br>
-	 * This function is WHY Blades keep a Long key. The bit key suffices to distinguish
-	 * blades, but not to sort them into grades in a basis.
-	 * <br>
+	 * The method needs to be as efficient as possible because it is used in comparators. It determines
+	 * the sort order of blades in a basis, thus the streaming order for coefficients in a Scale.
+	 * <br><br>
+	 * Blades are compared by grade and then lexicographically by generator ordinal,
+	 * independent of the maximum generator space. This lets maps match equivalent
+	 * blades from different-sized spaces.
+	 * <br><br>
 	 * @param pIn Blade to be compared to this one
-	 * @return int in {-1, 0, 1} depending on the size of the offered blade's long
-	 *         integer key relative to this one. If the incoming long key is larger
-	 * 		   the integer returned is +1.
+	 * @return int in {-1, 0, 1} according to grade and lexicographic generator order.
 	 */
 	@Override
 	public int compareTo(Blade pIn) {
-		return (key() < pIn.key()) ? -1 : (key() > pIn.key() ? 1 : 0);
+		int gradeOrder = Byte.compare(rank(), pIn.rank());
+		if (gradeOrder != 0)
+			return gradeOrder;
+
+		int differingBits = bitKey ^ pIn.bitKey;
+		if (differingBits == 0)
+			return 0;
+
+		int firstDifference = Integer.lowestOneBit(differingBits);
+		return (bitKey & firstDifference) != 0 ? -1 : 1;
 	}
 
 	@Override
 	public boolean equals(Object obj) {
-		if (this == obj)
-			return true;
-		if (obj == null)
-			return false;
-		if (getClass() != obj.getClass())
-			return false;
+		if (this == obj)					return true;
+		if (obj == null)					return false;
+		if (getClass() != obj.getClass())	return false;
 		Blade other = (Blade) obj;
-		if (key != other.key)
-			return false;
-		if (maxGen != other.maxGen)
-			return false;
-		if (sign != other.sign)
-			return false;
-		return true;
-	}
-
-	/**
-	 * This method is very similar to the base object's equality test. The
-	 * difference is the sign of the blade is not checked. As long as blades are
-	 * being tested, all that is needed to pass this test is for them to have the
-	 * same key and maxGen values.
-	 * <br>
-	 * @param obj The object to test
-	 * @return boolean True implies two blades are equal to within a sign while
-	 *         False implies they aren't equal even when signs are ignored.
-	 */
-	public boolean equalsAbs(Object obj) {
-		if (this == obj)
-			return true;
-		if (obj == null)
-			return false;
-		if (getClass() != obj.getClass())
-			return false;
-		if (key != ((Blade) obj).key)
-			return false;
-		if (maxGen != ((Blade) obj).maxGen)
-			return false;
-		return true;
+		return key == other.key && maxGen == other.maxGen;
 	}
 
 	/**
@@ -585,30 +459,37 @@ public class Blade implements Comparable<Blade> {
 	}
 
 	/**
-	 * This is just a getter method named to support calls from within streams.
+	 * This is just a getter method that returns the EnumSet of generators. It gets
+	 * used mostly to populate lists, maps, and in export functions.
 	 * <br>
-	 * @return key Returns the blade's ArrayList of boxed bytes.
+	 * @return key Returns the blade's enumerated set of generators.
 	 */
 	protected EnumSet<Generator> getGenerators() {
 		return genSet;
 	}
 
+	/**
+	 * This is the streaming version of the getGenerators() method. Consumers of a
+	 * list of the generators often work with streams of them.
+	 * <br>
+	 * @return Stream of generators used in the blade.
+	 */
+	public Stream<Generator> generatorStream() {
+		return genSet.stream();
+	}
+
 	@Override
 	public int hashCode() {
-		final int prime = 67;
-		int result = 1;
-		result = prime * result + (int) (key ^ (key >>> 32));
-		result = prime * result + sign;
-		return result;
+		return 31 * Byte.hashCode(maxGen) + Integer.hashCode(key);
 	}
 
 	/**
 	 * This is just a getter method named to support consumers at the end of streams
 	 * of blades. This is how one gets a stream of blade keys.
 	 * <br>
-	 * @return key Returns the blade's long integer key.
+	 * @return key Returns the blade's integer order rank.
 	 */
-	public long key() {
+	public int key() {
 		return key;
 	}
 
@@ -685,11 +566,11 @@ public class Blade implements Comparable<Blade> {
 	 * <br>
 	 * @return Blade This one after the action is complete. Supporting streams.
 	 */
-	public Blade reverse() {
-		if ((genSet.size() / 2) % 2 == 1)
-			sign *= FLIP;
-		return this;
-	}
+	//public Blade reverse() {
+	//	if ((genSet.size() / 2) % 2 == 1)
+	//		sign *= FLIP;
+	//	return this;
+	//}
 
 	/**
 	 * A simple gettor for the sign of the blade
@@ -700,34 +581,45 @@ public class Blade implements Comparable<Blade> {
 		return sign;
 	}
 
-	/*
-	 * Base (maxGen+1) representation of Eddington Number
-	 * <br>
-	 * Ex: 3 generators implies Base-4 keys stuffed into Base-10 number.
-	 * <br>
-	 * Last generator in the list is the one's digit, the next to last is the 4's
-	 * digit and the one before that is the 16's digit. The actual byte stored in
-	 * the list is multiplied by that power
-	 * <br>
-	 * Ex: 8 generators implies Base-9 keys stuffed into a Base-10 number.
-	 * <br><br>
-	 * pow() method is in CladosConstant as a replacement for Math.pow()
-	 */
-	private void makeKey() {
-		key = 0L;
-		bitKey = 0;
-		int counter = 0;
-		Iterator<Generator> cursor = genSet.iterator();
-		Generator g;
-		while (cursor.hasNext()) {
-			g = cursor.next();
-			key += g.ord * pow((byte)(maxGen+1), (genSet.size() - 1 - counter)).longValue();
-			//key += (long) g.ord * (long) Math.pow((maxGen + 1), (blade.size() - 1 - counter));
-			bitKey += (1 << (g.ord - 1));
-			counter++;
+	/** Returns the zero-based grade-first, lexicographic rank of a generator bit set. */
+	static int orderRank(int pBitKey, int pMaxGen) {
+		int grade = Integer.bitCount(pBitKey);
+		int result = 0;
+
+		for (int lowerGrade = 0; lowerGrade < grade; lowerGrade++)
+			result += binomial(pMaxGen, lowerGrade);
+
+		int firstAvailable = 1;
+		int position = 0;
+		for (int ordinal = 1; ordinal <= pMaxGen; ordinal++) {
+			if ((pBitKey & (1 << (ordinal - 1))) != 0) {
+				for (int candidate = firstAvailable; candidate < ordinal; candidate++)
+					result += binomial(pMaxGen - candidate, grade - position - 1);
+				firstAvailable = ordinal + 1;
+				position++;
+			}
 		}
+		return result;
 	}
-	
+
+	/** Returns the binomial coefficient C(n, r). */
+	static int binomial(int n, int r) {
+		if (r < 0 || r > n)
+			return 0;
+
+		r = Math.min(r, n - r);
+		long result = 1;
+		for (int i = 1; i <= r; i++)
+			result = result * (n - r + i) / i;
+		return (int) result;
+	}
+
+	private void makeKey() {
+		bitKey = 0;
+		genSet.forEach(g -> bitKey |= (1 << (g.ord - 1)));
+		key = orderRank(bitKey, maxGen);
+	}
+
 	/**
 	 * Simple settor for the sign of this blade.
 	 * <br>

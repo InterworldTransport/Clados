@@ -1,0 +1,220 @@
+Object Ouputs - Using GExporter
+
+    There are currently two supported formats for exporting Clados instances to flat text data. Neither is perfect in 
+    the sense of conforming to type standards, but they are generally close.
+
+    *   XML format is the older way. GExporter has a set of static methods that accept cladosG objects and an 'indentation'
+        hint. The original idea was to provide each object with a static method to export itself, but in physical models
+        with a lot of objects that seems like a waste of memory. The v2.0 way is to pile all of the methods in GExporter.
+
+    *   JSON format is the newer way. GExporter doesn't have methods for exporting every type of cladosG object this way
+        just yet... but will. I think the JSON exports will be a little smaller than XML exports, but that remains to 
+        be seen.
+    
+    []
+
+* Geometry Infrastructure
+
+** Generators
+
+    Generators don't have explicit XML or JSON output methods. They are all from the cladosG.Generator enumeration class,
+    so one can simply call generator.toString() on them to get their text representation or generator.ord to get the byte int.
+
+** Blades
+
+    Blades are mostly an array of generators expressed in comma separated strings or byte int's. Blade in cladosG also 
+    tracks a bit key and an order key, so both are exported. The bit key represents the generator subset. The order key
+    is the zero-based grade-first, lexicographic position of the blade in the space defined by its maximum generator.
+
++----------------------
+Generators can be exported as byte integers instead.
+
+XML
+<Blade key="32767" bitKey="0b111111111111111" generators="E1,E2,E3,E4,E5,E6,E7,E8,E9,EA,EB,EC,ED,EE,EF" />
+------
+JSON
+{
+"blade": {
+    "key": 32767,
+    "bitKey": "0b111111111111111",
+    "generators": ["E1","E2","E3","E4","E5","E6","E7","E8","E9","EA","EB","EC","ED","EE","EF"]
+    }
+}
+
++----------------------
+
+** Blade Pairs (The BladeDuet)
+
+	Ordered pairs of Blades are needed in a few ways. The primary need involves construction of the (Cayley) table supporting
+	the geometric product. The blades are the row and column entries in the table just like multiplication tables for 
+	integers. The other need is highly related and involves transformations from one basis to another. The transformation 
+	map keys on one set of blades and takes values from linear combinations of the other blades.
+
+	The BladeDuet is essentially an ordered pair of Blades, but here are a few other structures found within that might
+	be in use or empty depending on what methods have been called lately.
+
++----------------------
+
+JSON
+{
+"duet": {
+	"sign": 1, 
+	"maxGrade": 3, 
+	"Blades": {
+		"blade": [ 	{"key": 7, "bitKey": "0b111", "generators": ["E1","E2","E3"]},
+				{"key": 4, "bitKey": "0b011", "generators": ["E1","E2"]} ]
+		}
+	}
+}
+
++----------------------
+
+** Bases
+
+    A Basis is mostly an array of Blades but stored as a list and sorted by Blade's order key. Each key equals the
+    blade's zero-based list position; the scalar has key 0 and the pscalar has the largest key.
+
+    Basis also tracks an array of list locations where blades of a particular grade are found. This is about cycle
+    management because a lot of typical uses for multivectors do not populate all the grades equally. Rather than
+    compute blade ranges every time they are needed, they are stored in Basis.
+
+    Finally, Basis also tracks a UUID to assist with memory management efforts that recognize that Basis has no signature 
+    information. This makes every basis using the same number of generators internally identical suggesting references
+    to bases stored in a cache would suffice in many problems. (Signature shows up in the geometric product class.)
+    This use of UUID may change in the near future, though, since the pscalar's key also identifies the basis size.
+
++----------------------
+Generators can be exported as byte integers instead.
+
+XML
+<Basis UUID="cb77eeff-fe96-4645-add3-13c709de3691">
+	<Grades count="5">
+		<Grade rank="0" range="0-0" />
+		<Grade rank="1" range="1-4" />
+		<Grade rank="2" range="5-10" />
+		<Grade rank="3" range="11-14" />
+		<Grade rank="4" range="15-15" />
+	</Grades>
+	<Blades count="16">
+		<Blade key="0"  bitKey="0b0000" generators="           " />
+		<Blade key="1"  bitKey="0b0001" generators="E1         " />
+		<Blade key="2"  bitKey="0b0010" generators="   E2      " />
+		<Blade key="3"  bitKey="0b0100" generators="      E3   " />
+		<Blade key="4"  bitKey="0b1000" generators="         E4" />
+		<Blade key="5"  bitKey="0b0011" generators="E1,E2      " />
+		<Blade key="6"  bitKey="0b0101" generators="E1,   E3   " />
+		<Blade key="7"  bitKey="0b1001" generators="E1,      E4" />
+		<Blade key="8"  bitKey="0b0110" generators="   E2,E3   " />
+		<Blade key="9"  bitKey="0b1010" generators="   E2,   E4" />
+		<Blade key="10" bitKey="0b1100" generators="      E3,E4" />
+		<Blade key="11" bitKey="0b0111" generators="E1,E2,E3   " />
+		<Blade key="12" bitKey="0b1011" generators="E1,E2,   E4" />
+		<Blade key="13" bitKey="0b1101" generators="E1,   E3,E4" />
+		<Blade key="14" bitKey="0b1110" generators="   E2,E3,E4" />
+		<Blade key="15" bitKey="0b1111" generators="E1,E2,E3,E4" />
+	</Blades>
+</Basis>
+------
+JSON
+{
+"basis": {
+	"UUID": "ae411b73-e758-4f1b-a00f-4a1ca8feae5f", 
+	"Grades": {
+		"count": 5, 
+		"grade": [	{"rank": 0, "range": "0-0"}, 
+				{"rank": 1, "range": "1-4"}, 
+				{"rank": 2, "range": "5-10"}, 
+				{"rank": 3, "range": "11-14"}, 
+				{"rank": 4, "range": "15-15"}]
+		}, 
+	"Blades": {
+		"count": 16, 
+		"blade": [ 	{"key": 0, "bitKey": "0b0000", "generators": []},
+				{"key": 1, "bitKey": "0b0001", "generators": ["E1"]},
+				{"key": 2, "bitKey": "0b0010", "generators": ["E2"]},
+				{"key": 3, "bitKey": "0b0100", "generators": ["E3"]},
+				{"key": 4, "bitKey": "0b1000", "generators": ["E4"]},
+				{"key": 5, "bitKey": "0b0011", "generators": ["E1","E2"]},
+				{"key": 6, "bitKey": "0b0101", "generators": ["E1","E3"]},
+				{"key": 7, "bitKey": "0b1001", "generators": ["E1","E4"]},
+				{"key": 8, "bitKey": "0b0110", "generators": ["E2","E3"]},
+				{"key": 9, "bitKey": "0b1010", "generators": ["E2","E4"]},
+				{"key": 10, "bitKey": "0b1100", "generators": ["E3","E4"]},
+				{"key": 11, "bitKey": "0b0111", "generators": ["E1","E2","E3"]},
+				{"key": 12, "bitKey": "0b1011", "generators": ["E1","E2","E4"]},
+				{"key": 13, "bitKey": "0b1101", "generators": ["E1","E3","E4"]},
+				{"key": 14, "bitKey": "0b1110", "generators": ["E2","E3","E4"]},
+				{"key": 15, "bitKey": "0b1111", "generators": ["E1","E2","E3","E4"]} ]
+		}
+	}
+}
+
++----------------------
+
+** GProducts
+
+	GProduct is mostly an array of results of blade multiplication. An extra sign is present 
+	in the result table to indicate whether the index representing the resulting blade is
+	internally oriented the same way it is in the basis.
+
+	A special case occurs for result blades containing pairs of the same degenerate Generator
+	as that product collapses to ZERO. The result blade is actually the scalar blade which is
+	always at index ONE, so interpret a ZERO result as a zero scalar blade.
+
+	A special situation applies for outputs involving a lot of generators. The output strings 
+	grow by 4x with each additional generator after roughly eight generators. The Cayley 
+	table is an O(2^2n) object in terms of memory once a certain size is reached. That makes
+	these output strings very long. For example, the 12 generator XML(JSON) output string is 
+	87,837,701(87,732,285) characters long. How many bytes does a character occupy? It adds 
+	up very fast. The 14 generator GP JSON output is 1,562,771,519 characters long. (The JSON
+	and XML outputs currently dump out of memory messages on a lot of machines.)
+
++----------------------
+Generators are not displayed. Blade indexes are with a sign.
+
+XML
+<GProduct signature="+++0">
+	<CayleyTable rows="16">
+		<row id="0"  cells=" 1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16" />
+		<row id="1"  cells=" 2,  1,  6,  7,  8,  3,  4,  5, 12, 13, 14,  9, 10, 11, 16, 15" />
+		<row id="2"  cells=" 3,- 6,  1,  9, 10,- 2,-12,-13,  4,  5, 15,- 7,- 8,-16, 11,-14" />
+		<row id="3"  cells=" 4,- 7,- 9,  1, 11, 12,- 2,-14,- 3,-15,  5,  6, 16,- 8,-10, 13" />
+		<row id="4"  cells=" 5,- 8,-10,-11,  0, 13, 14,  0, 15,  0,  0,-16,  0,  0,  0,  0" />
+		<row id="5"  cells=" 6,- 3,  2, 12, 13,- 1,- 9,-10,  7,  8, 16,- 4,- 5,-15, 14,-11" />
+		<row id="6"  cells=" 7,- 4,-12,  2, 14,  9,- 1,-11,- 6,-16,  8,  3, 15,- 5,-13, 10" />
+		<row id="7"  cells=" 8,- 5,-13,-14,  0, 10, 11,  0, 16,  0,  0,-15,  0,  0,  0,  0" />
+		<row id="8"  cells=" 9, 12,- 4,  3, 15,- 7,  6, 16,- 1,-11, 10,- 2,-14, 13,- 5,- 8" />
+		<row id="9"  cells="10, 13,- 5,-15,  0,- 8,-16,  0, 11,  0,  0, 14,  0,  0,  0,  0" />
+		<row id="10" cells="11, 14, 15,- 5,  0, 16,- 8,  0,-10,  0,  0,-13,  0,  0,  0,  0" />
+		<row id="11" cells="12,  9,- 7,  6, 16,- 4,  3, 15,- 2,-14, 13,- 1,-11, 10,- 8,- 5" />
+		<row id="12" cells="13, 10,- 8,-16,  0,- 5,-15,  0, 14,  0,  0, 11,  0,  0,  0,  0" />
+		<row id="13" cells="14, 11, 16,- 8,  0, 15,- 5,  0,-13,  0,  0,-10,  0,  0,  0,  0" />
+		<row id="14" cells="15,-16, 11,-10,  0,-14, 13,  0,- 5,  0,  0,  8,  0,  0,  0,  0" />
+		<row id="15" cells="16,-15, 14,-13,  0,-11, 10,  0,- 8,  0,  0,  5,  0,  0,  0,  0" />
+	</CayleyTable>
+</GProduct>
+------
+JSON
+{
+"gproduct": {
+	"signature": "+++0", 
+	"cayleytable": [[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],
+					[2,1,6,7,8,3,4,5,12,13,14,9,10,11,16,15],
+					[3,-6,1,9,10,-2,-12,-13,4,5,15,-7,-8,-16,11,-14],
+					[4,-7,-9,1,11,12,-2,-14,-3,-15,5,6,16,-8,-10,13],
+					[5,-8,-10,-11,0,13,14,0,15,0,0,-16,0,0,0,0],
+					[6,-3,2,12,13,-1,-9,-10,7,8,16,-4,-5,-15,14,-11],
+					[7,-4,-12,2,14,9,-1,-11,-6,-16,8,3,15,-5,-13,10],
+					[8,-5,-13,-14,0,10,11,0,16,0,0,-15,0,0,0,0],
+					[9,12,-4,3,15,-7,6,16,-1,-11,10,-2,-14,13,-5,-8],
+					[10,13,-5,-15,0,-8,-16,0,11,0,0,14,0,0,0,0],
+					[11,14,15,-5,0,16,-8,0,-10,0,0,-13,0,0,0,0],
+					[12,9,-7,6,16,-4,3,15,-2,-14,13,-1,-11,10,-8,-5],
+					[13,10,-8,-16,0,-5,-15,0,14,0,0,11,0,0,0,0],
+					[14,11,16,-8,0,15,-5,0,-13,0,0,-10,0,0,0,0],
+					[15,-16,11,-10,0,-14,13,0,-5,0,0,8,0,0,0,0],
+					[16,-15,14,-13,0,-11,10,0,-8,0,0,5,0,0,0,0]]
+	}
+}
+
++----------------------

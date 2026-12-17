@@ -27,13 +27,11 @@ package org.interworldtransport.cladosF;
 import org.interworldtransport.cladosFExceptions.*;
 
 /**
- * This interface establishes the primary operations of a division field from 
- * mathematics. Field objects within clados packages are used as 'numbers' 
- * in the definition of an algebra.
+ * This interface establishes the primary operations of a division field from mathematics. Field objects within clados 
+ * packages are used as 'numbers' in the definition of an algebra.
  * <br><br>
- * Field's are not named. Fields are not Unitized. <br>
- * They do not have any geometric properties. <br>
- * Fields have the behaviors you would expect of numbers in a simple calculator.
+ * Field's are not named. Fields are not Unitized. They do not have any geometric properties. Fields have behaviors 
+ * you would expect of numbers in a simple calculator.
  * <br><br>
  * @version 2.0
  * @author Dr Alfred W Differ
@@ -41,12 +39,10 @@ import org.interworldtransport.cladosFExceptions.*;
  */
 public interface Field {
 	/**
-	 * This is the self-altering add method. The incoming variable is added to this
-	 * object and this object changes.
+	 * This is the self-altering add method. The incoming variable is added to this object and this object changes.
 	 * <br>
 	 * @param pF Field
-	 * @throws FieldBinaryException This exception is thrown when the fields fail a
-	 *                              match test.
+	 * @throws FieldBinaryException This exception is thrown when the fields fail a match test.
 	 * @return Field
 	 */
 	public abstract Field add(Field pF) throws FieldBinaryException;
@@ -60,13 +56,11 @@ public interface Field {
 	public abstract Field conjugate();
 
 	/**
-	 * This is the self-altering divide method. The incoming variable is divided
-	 * into this object (making the parameter the denominator) and this object
-	 * changes.
+	 * This is the self-altering divide method. The incoming variable is divided into this object 
+	 * (making the parameter the denominator) and this object changes.
 	 * <br>
 	 * @param pF Field
-	 * @throws FieldBinaryException This exception is thrown when the fields fail a
-	 *                              match test.
+	 * @throws FieldBinaryException This exception is thrown when the fields fail a match test.
 	 * @return Field
 	 */
 	public abstract Field divide(Field pF) throws FieldBinaryException;
@@ -83,12 +77,11 @@ public interface Field {
 	public abstract Field invert() throws FieldException;
 
 	/**
-	 * This is the self-altering multiply method. The incoming variable is
-	 * multiplied against this object and this object changes.
+	 * This is the self-altering multiply method. The incoming variable is multiplied against 
+	 * this object and this object changes.
 	 * <br>
 	 * @param pF Field
-	 * @throws FieldBinaryException This exception is thrown when the fields fail a
-	 *                              match test.
+	 * @throws FieldBinaryException This exception is thrown when the fields fail a match test.
 	 * @return Field
 	 */
 	public abstract Field multiply(Field pF) throws FieldBinaryException;
@@ -121,17 +114,16 @@ public interface Field {
 	 * Why? In order to bring Cardinal into a physical model containing geometry.
 	 * <br>
 	 * @param pN Number
-	 * @return Divisable
+	 * @return Field
 	 */
 	public abstract Field scale(Number pN); // Note | No throwing of FieldBinaryException
 
 	/**
-	 * This is the self-altering subtract method. The incoming variable is
-	 * subtracted from this object and this object changes.
+	 * This is the self-altering subtract method. The incoming variable is subtracted 
+	 * from this object and this object changes.
 	 * <br>
 	 * @param pF Field
-	 * @throws FieldBinaryException This exception is thrown when the fields fail a
-	 *                              match test.
+	 * @throws FieldBinaryException This exception is thrown when the fields fail a match test.
 	 * @return Field
 	 */
 	public abstract Field subtract(Field pF) throws FieldBinaryException;

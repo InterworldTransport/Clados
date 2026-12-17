@@ -1,0 +1,55 @@
+Clados Memory Usage
+
+Generators:
+
+The current package uses an Enum class for algebra generators. The enum list is currently capped at 15. Blade ordering now uses an integer combinatorial
+rank rather than a base-(generator-count+1) long key.
+
+A Generator occupies 16 bytes, so the enum class establishes 16x15=240 bytes to be referenced by every other blade ever created. If Blades in different 
+Basis objects use E1, it is the SAME E1 object. That means these 240 bytes don’t change whether small or large algebras are used. It’s a small waste for 
+tiny algebras and a huge savings for large ones.
+----------------------
+Blades:
+
+A set of generators is an EnumSet which is represented internally as a long integer bitmask. That mask requires 8 bytes. The long bit mask refers to the 
+universe of generators which take up 240 bytes as described earlier, but the reference takes another 4 bytes. There are a few objects included in the overhead 
+for the enumeration set and a padding to get to a multiple of 8 bytes that give a total footprint of 32 bytes not including the universe of generators.
+
+The Blade has an integer bit mask (4 bytes), an integer order rank (4 bytes), and 2 more bytes for the maximum generator to expect and the blade’s permutation count.
+Padding brings the Blade object to 32 bytes. Add to that the 32 bytes for its generator set and we get 64 bytes not including the
+universe of generators.
+----------------------
+Bases:
+
+A Basis has a 32 byte header where most of that footprint refers to other objects. One byte is used for the grade count and three more for a padding, but there
+is no way grade count will use that without exploding the number of generators.
+
+  A 4 byte reference points at an ArrayList of Blades. The ArrayList had a header space of 24 bytes before counting the space occupied by the Blades in it which 
+  each occupy 64 bytes. Each generator added as a possible 1-Blade doubles the number of Blades in this list which adds 64 bytes * N where N is the previous blade count.
+  That makes the entire ArrayList near 4+64*2*N bytes in size where N is thee blade count.
+
+  A 4 byte reference points at another ArrayList of Integers. The ArrayList has a header space of 24 bytes before counting the Integer objects in it (which each occupy 
+  a 12 byte header and a 4 byte value for 16 bytes) and the integer index at 4 bytes. Each generator added as a possible 1-Blade adds 16+4 = 20 bytes to this list.
+  That makes the entire ArrayList near 24+20*G bytes in size where G is the grade count.
+
+  Blade lookup and grade starts are derived directly from the combinatorial order rank, so Basis no longer needs a TreeMap index.
+
+  A 4 byte reference points to a UUID string that occupies about 80 bytes.
+
+Size Summary:                                   N = number of blades    
+                                                G = number of grades
+
+Basis object itself	                              32 B
+UUID String plus its 36-byte backing array	      80 B
+bladeList: ArrayList plus backing Object[N] array	24 + align8(16 + 4*N) B
+N Blade objects	                                  32*N B
+Each Blade’s EnumSet object	                      32*N B
+Shared Generator universe	                        ~2,928 B once*
+gradeList: ArrayList plus backing Object[G] array	24 + align8(16 + 4*G) B
+gradeList’s boxed Integer elements	              Up to 16*G B extra
+
+Which adds up to:    (3,088 + align8(16 + 4*N) + 64*N + align8(16 + 4*G) + up to 16*G) bytes
+
+For the 15-generator maximum (N = 32,768, G = 16), that’s about 2.13 MiB. The exact GraphLayout
+result should be re-measured after this change. This estimate excludes temporary objects used while
+constructing the Basis—most notably the TreeSet—because they aren’t reachable from the completed Basis.

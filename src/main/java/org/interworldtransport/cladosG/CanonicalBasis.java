@@ -25,23 +25,19 @@
 package org.interworldtransport.cladosG;
 
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.stream.IntStream;
-import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
 /**
- * This interface represents the 'contract' obeyed by a canonical basis in
- * cladosG. Most of the interface focuses upon gettor methods that return blade
- * information, but there are a few convenience methods too that support grade
- * information and ranges as detected by the number of generators found in a
- * blade. Finally there are also a few methods for dealing with keys, basis size
- * validation, and XML output.
+ * This interface represents the 'contract' obeyed by a canonical basis in cladosG. 
+ * Most of the interface focuses upon gettor methods that return blade information, 
+ * but there are a few convenience methods too that support grade information and 
+ * ranges as detected by the number of generators found in a blade. Finally there 
+ * are also a few methods for dealing with keys and basis size validation.
  * <br><br>
- * The farther one gets from basic methods dealing with blades and span, the
- * more one is wandering off into conveniences. The various keys matter, but as
- * computational short-cuts for product tables having to deal with very large
- * vector spaces.
+ * The farther one gets from basic methods dealing with blades and span, the more 
+ * one is wandering off into conveniences. The various keys matter, but as computational 
+ * short-cuts for product tables having to deal with very large vector spaces.
  * <br><br>
  * @version 2.0
  * @author Dr Alfred W Differ
@@ -80,13 +76,20 @@ public interface CanonicalBasis {
 	}
 
 	/**
-	 * In support of streams, a basis should offer a stream of its blades of a
-	 * particular grade.
-	 * <br>
+	 * In support of streams, a basis should offer a stream of its blades of a particular grade.
+	 * <br><br>
 	 * @param pIn byte integer for magnitude of grade of blades in stream.
 	 * @return Stream of Blades in the basis of a particular grade.
 	 */
 	public abstract Stream<Blade> bladeOfGradeStream(byte pIn);
+
+	/**
+	 * In support of streams, a basis should offer a stream of its blades of particular grades.
+	 * <br><br>
+	 * @param pIn byte array for magnitude of grades of blades in stream.
+	 * @return Stream of Blades in the basis of a particular grade.
+	 */
+	//public abstract Stream<Blade> bladeOfGradesStream(byte[] pIn);
 
 	/**
 	 * In support of streams, a basis should offer a stream of its blades.
@@ -112,17 +115,6 @@ public interface CanonicalBasis {
 	 * @return int
 	 */
 	public abstract int getBladeCount();
-
-	/**
-	 * There is a similar sounding method in the old basis that isn't being used, so
-	 * it is replaced by this one that returns the enumerated set of generators in
-	 * the requested blade.
-	 * <br>
-	 * @param p1 integer pointing to the blade in the internal list
-	 * @return EnumSet of Generator representing the blade without the context
-	 *         necessary for knowing much about the enclosing space for the blade.
-	 */
-	public abstract EnumSet<Generator> getBladeSet(int p1);
 
 	/**
 	 * Return the number of grades in the basis. Since there is no geometry in the
@@ -152,12 +144,12 @@ public interface CanonicalBasis {
 	public abstract int getGradeStart(byte p1);
 
 	/**
-	 * Return the long at p1 in the EddingtonKey array.
+	 * Return the order rank of the blade at p1.
 	 * <br>
-	 * @param p1 short This is the desired key at p1 .
-	 * @return long
+	 * @param p1 int zero-based blade index
+	 * @return int zero-based order rank
 	 */
-	public abstract long getKey(int p1);
+	public abstract int getKey(int p1);
 
 	/**
 	 * This is a short-hand method for getSingleBlade('last'). It just returns the
@@ -189,7 +181,7 @@ public interface CanonicalBasis {
 	 * @param p1 integer index
 	 * @return Blade at the indexed position.
 	 */
-	public abstract Blade getSingleBlade(int p1);
+	public abstract CanonicalBlade getSingleBlade(int p1);
 
 	/**
 	 * This should essentially be an integer stream, but grades are very small. The
@@ -202,12 +194,21 @@ public interface CanonicalBasis {
 	public abstract IntStream gradeStream();
 
 	/**
-	 * Similar to bladestream(), this method returns a stream of boxed long integers
-	 * that represents blade keys.
+	 * This method should answer the question whether the offered blade is in the basis.
+	 * How it does so is up to the concrete class to decide, usually by checking the
+	 * blade's generator set against the space spanned by the basis.
 	 * <br>
-	 * @return LongStream of blade keys.
+	 * @param pB	Blade to be checked if it is in the basis.
+	 * @return boolean answering true of false about whether the blade is in the basis
 	 */
-	public abstract LongStream keyStream();
+	public abstract boolean hasBlade(Blade pB);
+
+	/**
+	 * Similar to bladestream(), this method returns a stream of integer blade ranks.
+	 * <br>
+	 * @return IntStream of blade ranks.
+	 */
+	public abstract IntStream keyStream();
 
 	/**
 	 * This is a validator detects blade out of range issues. If one tries to name a

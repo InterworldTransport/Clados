@@ -1,0 +1,31 @@
+org.interworldtransport.cladosG.Blade object internals:	(The Basis - Header)
+OFF  SZ                TYPE DESCRIPTION               VALUE
+  0   8                     (object header: mark)     0x000000f322a76001 (hash: 0xf322a760; age: 0)
+  8   4                     (object header: class)    0x0012f8d8
+ 12   4                 int Blade.bitKey              255
+ 16   8                long Blade.key                 6053444
+ 24   1                byte Blade.maxGen              8
+ 25   1                byte Blade.sign                1
+ 26   2                     (alignment/padding gap)   
+ 28   4   java.util.EnumSet Blade.genSet              (object)
+Instance size: 32 bytes
+Space losses: 2 bytes internal + 0 bytes external = 2 bytes total
+
+java.util.RegularEnumSet object internals:		(The Generator Set - Header)
+OFF  SZ               TYPE DESCRIPTION               VALUE
+  0   8                    (object header: mark)     0x000001bcb0a5f001 (hash: 0xbcb0a5f0; age: 0)
+  8   4                    (object header: class)    0x0003e6d0
+ 12   4    java.lang.Class EnumSet.elementType       (object)
+ 16   4   java.lang.Enum[] EnumSet.universe          [(object), (object), (object), (object), (object), (object), (object), (object), (object), (object), (object), (object), (object), (object), (object)]
+ 20   4                    (alignment/padding gap)   
+ 24   8               long RegularEnumSet.elements   255
+Instance size: 32 bytes
+Space losses: 4 bytes internal + 0 bytes external = 4 bytes total
+
+java.util.Optional object internals:			(A Generator)
+OFF  SZ               TYPE DESCRIPTION               VALUE
+  0   8                    (object header: mark)     0x0000000000000001 (non-biasable; age: 0)
+  8   4                    (object header: class)    0x00032878
+ 12   4   java.lang.Object Optional.value            (object)
+Instance size: 16 bytes
+Space losses: 0 bytes internal + 0 bytes external = 0 bytes total

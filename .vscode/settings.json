@@ -1,6 +1,16 @@
 {
-    "java.configuration.updateBuildConfiguration": "automatic",
-    "java.test.config": {
-        "args": ["-Xmx16G"],
+"java.test.config": [
+    {
+        "name": "Default",
+        "vmArgs": [
+            "-Xmx24G", 
+            "-Djol.magicFieldOffset=true", 
+            "--add-opens", 
+            "java.base/java.lang=ALL-UNNAMED", 
+            "--add-opens", 
+            "java.base/java.lang.invoke=ALL-UNNAMED"]
     }
+],
+"java.configuration.updateBuildConfiguration": "automatic",
+"java.jdt.ls.vmargs": "-XX:+UseParallelGC -XX:GCTimeRatio=4 -XX:AdaptiveSizePolicyWeight=90 -Dsun.zip.disableMemoryMapping=true -Xmx24G -Xms100m -Xlog:disable"
 }
