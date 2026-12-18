@@ -916,7 +916,7 @@ public final class Scale<D extends ProtoN & Field & Normalizable> implements Uni
 			case 0  : throw new IllegalArgumentException("Coefficients passed are a jumbled mess of cardinals.");
 			case -1 : card = pIn[0].getCardinal();										//-1 case ALSO uses +1 action
 			case +1 : gBasis.bladeStream().forEach(blade -> {
-									setNumber(blade, pIn[gBasis.find(blade) - 1]);		//nulls checked again which is okay
+									setNumber(blade, pIn[blade.key()]);					//nulls checked again which is okay
 																						//the top level check stops ALL mutation.
 								});
 			default : ;
@@ -975,7 +975,7 @@ public final class Scale<D extends ProtoN & Field & Normalizable> implements Uni
 			case +1 : {										//The only case we can accept requires perfect cardinal matches.
 				int init = gBasis.getGradeStart(pGrade);	//This is where the pGrade blades start
 				gBasis	.bladeOfGradeStream(pGrade)			//so stream the blades, match them with pIn[] entries,
-						.forEach(blade -> {	map.put(blade, pIn[gBasis.find(blade) - init - 1]);	} );	//and 'put' them in map.
+						.forEach(blade -> {	map.put(blade, pIn[blade.key() - init]); } );  	//and 'put' them in map.
 			}
 			default : ;
 		}

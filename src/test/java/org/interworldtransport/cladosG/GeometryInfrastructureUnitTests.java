@@ -578,10 +578,10 @@ public class GeometryInfrastructureUnitTests {
                 Map<Blade, ComplexD> mapCD = new TreeMap<>();
 
                 workBasis.bladeStream().forEach(blade -> {
-                    mapRF.put(blade, tRF[workBasis.find(blade)-1]);
-                    mapRD.put(blade, tRD[workBasis.find(blade)-1]);
-                    mapCF.put(blade, tCF[workBasis.find(blade)-1]);
-                    mapCD.put(blade, tCD[workBasis.find(blade)-1]);
+                    mapRF.put(blade, tRF[blade.key()]);
+                    mapRD.put(blade, tRD[blade.key()]);
+                    mapCF.put(blade, tCF[blade.key()]);
+                    mapCD.put(blade, tCD[blade.key()]);
                     });
 
                 workScaleRF.setMap(mapRF);
@@ -1309,8 +1309,8 @@ public class GeometryInfrastructureUnitTests {
             assertTrue(testKeys.count() == 16);
             assertTrue(IntStream.range(0, tBasis4.getBladeCount())
                     .allMatch(i -> tBasis4.getKey(i) == i));
-            assertTrue(tBasis4.bladeStream()
-                    .allMatch(blade -> tBasis4.find(blade) == blade.key() + 1));
+            //assertTrue(tBasis4.bladeStream()
+            //        .allMatch(blade -> tBasis4.find(blade) == blade.key() + 1));
             testKeys = tBasis4.keyStream();
             assertTrue(testKeys.sum() == 120);
 
@@ -1337,10 +1337,11 @@ public class GeometryInfrastructureUnitTests {
             assertTrue(tBasis8.getGradeStart((byte) 8) == 255);
             assertTrue(tBasis8.getGradeStart((byte) 9) < 0);
 
-            assertTrue(tBasis8.find(tBasis8.getPScalarBlade()) == 256); 			//Indexed position(!) and NOT array position.
-            assertTrue(tBasis8.find(null) == -1); 								//Nothing to find.
-            assertTrue(tBasis8.find(Blade.createBladePlus(Generator.EA)) == -1); 	//E10 not in the basis
-            assertTrue(tBasis8.find(Blade.createBlade(Generator.EA)) == 1);			//Scalar with room to grow is in the basis
+            //assertTrue(tBasis8.find(tBasis8.getPScalarBlade()) == 256); 			//Indexed position(!) and NOT array position.
+            //assertTrue(tBasis8.find(tBasis8.getScalarBlade()) == 1);
+            //assertTrue(tBasis8.find(null) == -1); 								//Nothing to find.
+            //assertTrue(tBasis8.find(Blade.createBladePlus(Generator.EA)) == -1); 	//E10 not in the basis
+            //assertTrue(tBasis8.find(Blade.createBlade(Generator.EA)) == -1);		//Same generators, but belongs to a different generator space.
         }
     }
 

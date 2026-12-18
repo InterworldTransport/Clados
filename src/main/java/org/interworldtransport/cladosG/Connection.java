@@ -72,7 +72,7 @@ public final class Connection<D extends ProtoN & Field & Normalizable> implement
      * This map is is a helper for transposing the cast operation. It has key/value pairs at every blade in the first
      * algebra that is mapped to a blade in the second algebra. One key/value pair for each relationship. That makes
      * this map a direct container for ordered pairs of blades. Both keys and values are fundamentally similar even
-     * if they are from different algebras because they are JUST blades. That makes the relationship is symmetric.
+     * if they are from different algebras because they are JUST blades. That makes the relationship symmetric.
      * Both sets of blades can be streamed to find related blades in the other algebra.
      * <br><br>
      * In this map, blades from algebra1 act as keys. Blades from algebra2 act as values. If a key/value pair is 
@@ -84,7 +84,7 @@ public final class Connection<D extends ProtoN & Field & Normalizable> implement
     /**
      * This map is the heart of this class. At the top level the key blades from the basis in 'algebra1' are used to 
      * point at other maps (Scales) that contain key blades from the basis in 'algebra2' to number values. 
-     * That means the inner map is a linear combination of blades that collected into a set with the other blades 
+     * That means the inner map is a linear combination of blades that are collected into a set while the other blades 
      * are a transformation from one blade set to the other. That makes this map of maps an extensor.
      * <br><br>
      */
@@ -93,7 +93,7 @@ public final class Connection<D extends ProtoN & Field & Normalizable> implement
     /**
      * This map is the inversed heart of this class. At the top level the key blades from the basis in 'algebra2' 
      * are used to point at other maps (Scales) that contain key blades from the basis in 'algebra1' to number values. 
-     * That means the inner map is a linear combination of blades that collected into a set with the other blades 
+     * That means the inner map is a linear combination of blades that are collected into a set while the other blades 
      * are a transformation from one blade set to the other. That makes this map an inverse of mapOfMaps if the weights
      * are multiplicative inverses.
      * <br><br>

@@ -318,24 +318,19 @@ public final class Basis implements CanonicalBasis, Comparable<Basis> {
 	}
 
 	/**
-	 * Old-fashioned 'find' method that reports index location in the basis where a
-	 * Blade is found OR -1 if it wasn't found.
+	 * Reports the index location of a Blade in this basis, or -1 if the Blade
+	 * does not belong to this generator space.
 	 * <br><br>
 	 * @param pIn Blade to be found
 	 * @return integer index pointing to element of a list containing the Blade OR
 	 *         -1 if the blade wasn't found.
 	 */
-	@Override
-	public int find(Blade pIn) {
-		if (pIn == null)
-			return -1;
-
-		int generators = gradeCount - 1;
-		if ((pIn.bitKey() >>> generators) != 0)
-			return -1;
-
-		return Blade.orderRank(pIn.bitKey(), generators) + 1;
-	}
+	//@Override
+	//public int find(Blade pIn) {
+	//	if (hasBlade(pIn))
+	//					return (pIn.key() + 1);			//Blade present, so index is key + 1
+	//	else			return -1;						//Blade not present, so index = -1
+	//}
 
 	/**
 	 * Return the number of independent blades in the basis. This is the same as the
@@ -443,7 +438,10 @@ public final class Basis implements CanonicalBasis, Comparable<Basis> {
 
 	@Override
 	public boolean hasBlade(Blade pB) {
-		return find(pB) > 0;
+		if (pB == null)								return false;	//Nothing to test implies false
+		if (pB.maxGenerator() != (gradeCount - 1))	return false;	//Not in the right space implies false
+
+		return bladeList.get(pB.key()).key() == pB.key();			//Blade found at index position or not.
 	}
 
 	@Override

@@ -106,7 +106,7 @@ public interface CanonicalBasis {
 	 * @return integer index pointing to element of a list containing the Blade OR
 	 *         -1 if the blade wasn't found.
 	 */
-	public abstract int find(Blade pIn);
+	//public abstract int find(Blade pIn);
 
 	/**
 	 * Return the number of independent blades in the basis. This is the same as the

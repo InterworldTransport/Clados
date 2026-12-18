@@ -120,12 +120,10 @@ public class GProduct implements CliffordProduct, Comparable<GProduct> {
 										: GBuilder.createBasis((byte) pSig.length());			//Create it if necessary.
 		result = new int[getBladeCount()][getBladeCount()];										//Initialize the Cayley Table
 		canonBasis.bladeStream().parallel().forEach(bladeLeft -> {								//streaming the row blades
-									int row = canonBasis.find(bladeLeft) - 1;					//discover the blade's basis index
 									canonBasis.bladeStream().parallel().forEach(bladeRight -> {	//streaming the column blades
-													int col = canonBasis.find(bladeRight) - 1;	//discover the blade's basis index
 		/* Compute result blade */					Blade bMult = BladeDuet.simplify(bladeLeft, bladeRight, nSignature);
-		/* Time to fill the Cayley Table */						result[row][col] = ((int) bMult.sign() != 0)
-		/* Discover result blade's basis index & fix sign */	? (int) bMult.sign() * (int) canonBasis.find(bMult)
+		/* Time to fill the Cayley Table */						result[bladeLeft.key()][bladeRight.key()] = ((int) bMult.sign() != 0)
+		/* Use result blade's basis index & fix sign */			? (int) bMult.sign() * (bMult.key()+1)
 		/* Result sign was zero */								: 0;							//Degenerate generator paired up
 													});											//0 & 1 indicate a scalar blade
 									});
@@ -189,7 +187,7 @@ public class GProduct implements CliffordProduct, Comparable<GProduct> {
 
 	/**
 	 * This method takes the offered blade and hunts through the Cayley table to find another one such that the offered one 
-	 * left multiplied by the other produces the +pscalar blade.
+	 * left multiplied by the other produces the pscalar blade.
 	 * <br><br>
 	 * This method is a brute force search
 	 * <br><br>
@@ -197,11 +195,8 @@ public class GProduct implements CliffordProduct, Comparable<GProduct> {
 	 * @return Blade that is the complement of the input blade
 	 */
 	public final Blade getComplementLeft(Blade pB1) {
-		int row = canonBasis.find(pB1) - 1;			//pB1 determines row to hunt through
-		int hunt = getBladeCount() - 1;				//index of the pscalar blade... always at the end of the basis.
-		
 		Optional<Blade> maybeThis = canonBasis	.bladeStream().parallel()
-												.filter(b -> Math.abs(result[row][canonBasis.find(b)-1]) - 1 == hunt)
+												.filter(b -> Math.abs(result[pB1.key()][b.key()]) == getBladeCount())
 												.findAny();		//THIS IS A BLADE IN THE BASIS. Alter it at your peril.
 		byte sign = (byte) getSign(pB1, canonBasis.getPScalarBlade());
 		if (maybeThis.isPresent())	return maybeThis.get().setSign((sign == 0) ? 1 : sign);
@@ -210,7 +205,7 @@ public class GProduct implements CliffordProduct, Comparable<GProduct> {
 
 	/**
 	 * This method takes the offered blade and hunts through the Cayley table to find another one such that the offered one 
-	 * right multiplied by the other produces the +pscalar blade.
+	 * right multiplied by the other produces the pscalar blade.
 	 * <br><br>
 	 * This method is a brute force search
 	 * <br><br>
@@ -218,11 +213,8 @@ public class GProduct implements CliffordProduct, Comparable<GProduct> {
 	 * @return Blade that is the complement of the input blade
 	 */
 	public final Blade getComplementRight(Blade pB1) {
-		int col = canonBasis.find(pB1) - 1;			//pB1 determines column to hunt down
-		int hunt = getBladeCount() - 1;				//index of the pscalar blade... always at the end of the basis.
-
 		Optional<Blade> maybeThis = canonBasis	.bladeStream().parallel()
-												.filter(b -> Math.abs(result[canonBasis.find(b)-1][col]) - 1 == hunt)
+												.filter(b -> Math.abs(result[b.key()][pB1.key()]) == getBladeCount())
 												.findAny();		//THIS IS A BLADE IN THE BASIS. Alter it at your peril.
 		byte sign = (byte) getSign(canonBasis.getPScalarBlade(), pB1);
 		if (maybeThis.isPresent())	return maybeThis.get().setSign((sign == 0) ? 1 : sign);
@@ -302,9 +294,9 @@ public class GProduct implements CliffordProduct, Comparable<GProduct> {
 	 */
 	public final Blade getResult(Blade pRow, Blade pCol) {
 		if (canonBasis.hasBlade(pRow) & canonBasis.hasBlade(pCol)) {
-			int p = canonBasis.find(pRow) - 1;
-			int q = canonBasis.find(pCol) - 1;	
-			return canonBasis.getSingleBlade(	(getResult(p, q)==0) ? 0 : Math.abs(getResult(p, q)) - 1	);	
+			return canonBasis.getSingleBlade((getResult(pRow.key(), pCol.key()) == 0) 
+													? 0 
+													: Math.abs(getResult(pRow.key(), pCol.key())) - 1	);	
 		}		
 		return null;
 	}
@@ -323,7 +315,7 @@ public class GProduct implements CliffordProduct, Comparable<GProduct> {
 
 	/**
 	 * This method takes two blades, finds their index values in the basis, and then retrieves
-	 * the sign variation at that location in the Cayley table. 
+	 * the sign at that location in the Cayley table. 
 	 * <br><br>
 	 * @param pRow 	Blade acting as the row entry for the Cayley table result
 	 * @param pCol	Blade acting as the column entry for the Cayley table result
@@ -331,9 +323,7 @@ public class GProduct implements CliffordProduct, Comparable<GProduct> {
 	 */
 	public final int getSign(Blade pRow, Blade pCol) {
 		if (canonBasis.hasBlade(pRow) & canonBasis.hasBlade(pCol)) {
-			int p = canonBasis.find(pRow) - 1;
-			int q = canonBasis.find(pCol) - 1;	
-			return getSign(p, q);
+			return getSign(pRow.key(), pCol.key());
 		}		
 		return 0;
 	}
