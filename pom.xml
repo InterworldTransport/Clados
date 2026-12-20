@@ -8,7 +8,7 @@
 
 	<groupId>org.interworldtransport.clados</groupId>
 	<artifactId>clados</artifactId>
-	<version>v2.0.0</version>
+	<version>2.0.0</version>
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -147,7 +147,9 @@
 					<argLine>--add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.invoke=ALL-UNNAMED -Djol.magicFieldOffset=true -Xmx20G ${argLine}</argLine>
 					<excludes>
 						<exclude>**/HeatStressTests.java</exclude>
-						<exclude>**/GeometryInfrastructureSizeTests.java</exclude>
+						<exclude>**/GeometryInfrastructureSizeReports.java</exclude>
+						<exclude>**/BasisSizeAnalysis.java</exclude>
+						<exclude>**/BladeSizeAnalysis.java</exclude>
 					</excludes>
 				</configuration>
 			</plugin>
