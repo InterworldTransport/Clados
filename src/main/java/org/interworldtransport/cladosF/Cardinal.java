@@ -30,7 +30,7 @@ package org.interworldtransport.cladosF;
  * "litres", "amperes". There is no requirement one use a particular standard
  * for unit systems, though. They are free strings.
  * <br><br>
- * Cardinals are meant to provide all DivFields instances with a single object
+ * Cardinals are meant to provide all ProtoN instances with a single object
  * they may share that names them in order to speed field comparisons in
  * TypeMatch methods. A class using fields for calculations would declare only
  * one of these and then share the reference among all the objects that may be
@@ -39,7 +39,7 @@ package org.interworldtransport.cladosF;
  * This may seem like a waste of time, but it is useful when a class must be
  * prepared to use different kinds of fields without knowing in advance which
  * one will be created. It is most important when an object exists that uses
- * DivFields with unknown pedigrees. The Cardinal can be checked to discover
+ * ProtoN's with unknown pedigrees. The Cardinal can be checked to discover
  * intended uses and avoid mixing apples and oranges.
  * <br><br>
  * One consequence of this approach is that two division fields might use

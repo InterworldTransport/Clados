@@ -29,7 +29,7 @@ import org.interworldtransport.cladosFExceptions.*;
 /**
  * This class implements the concept of a Complex Field from mathematics. Field
  * objects within the cladosF package are used as 'numbers' in the definition of
- * an algebra. All Clados objects use DivFieldElements and ComplexD is one
+ * an algebra. All Clados objects use ProtoN elements and ComplexD is one
  * possibility.
  * <br><br>
  * There is no doubt that the overhead related to this class is a waste of
@@ -37,13 +37,7 @@ import org.interworldtransport.cladosFExceptions.*;
  * without having to maintain many different types of monads and nyads. If Java
  * came with primitive types for complex and quaternion fields, and other
  * primitives implemented a 'Field' interface, I wouldn't bother writing this
- * object or any of the other descendants of DivFieldD.
- * <br><br>
- * Applications requiring speed should use the monads and nyads that implement
- * numbers as primitives. Those classes are marked as such within the library.
- * <br><br>
- * Ideally, this would extend java.lang.Double and implement an interface called
- * DivFieldD. That can't be done, though, because Double is final.
+ * object or any of the other descendants of ProtoN.
  * <br><br>
  * @version 2.0
  * @author Dr Alfred W Differ

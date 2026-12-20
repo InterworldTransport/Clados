@@ -29,24 +29,19 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Any classes within CladosF which would benefit from a supporting cache make
- * use of this singleton enumeration as a 'builder'. Nothing fancy here
- * otherwise. Just simple create, append, find, and remove capabilities backed
- * by ArrayLists of cached objects.
+ * Any classes within CladosF which would benefit from a supporting cache make use of 
+ * this singleton enumeration as a 'builder'. There is nothing fancy here. Just simple 
+ * append clear, find, get, and remove capabilities backed by an ArrayList.
  * <br><br>
- * At present, the only thing in CladosF being cached is Cardinals. cladosG.Algebra
- * has its protonumber which is little more than a Cardinal. cladosG.Foot has its
- * list of cardinals too. So there are a number of places where cardinals get attached.
- * The point of this cache, therefore, is to provide a global list to the modeler
- * who wants to ensure object references match perfectly when they should. That is
- * accomplished by setting the protonumber's Cardinal to one in this list BY REFERENCE
- * instead of by string.
+ * At present, the only thing in CladosF being cached is Cardinals. This cache is a 
+ * global list for anyone who wants to ensure object references match when they should. 
+ * That is done by setting a Cardinal to one in this list BY REFERENCE instead of by string.
  * <br><br>
  * Be aware that the list of cached objects is inheriently mutable. Alteration of an
  * object here alters it everywhere it is referenced. ALSO... because of this cache, 
  * it is unlikely that removal of object references elsewhere (set to null) will 
  * cause the allocated memory to be garbage collected. Any linked here in the cache
- * will persist while the cache does or the reference to it in the cache does.
+ * will persist while the reference in the cache does. This cache persists a long time.
  * <br><br>
  * @version 2.0
  * @author Dr Alfred W Differ

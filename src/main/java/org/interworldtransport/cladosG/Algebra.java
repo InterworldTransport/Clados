@@ -98,27 +98,27 @@ public final class Algebra implements Comparable<Algebra> {
 		if (pA == null)	{										//No context, but pPScalar is NOT null at least
 			StringBuffer charSig = new StringBuffer();
 			for (int j=0; j<pPScalar.rank(); j++)	
-				charSig.append("0");						//Default to degeneracy
+				charSig.append("0");							//Default to degeneracy
 			return new Algebra(	"", 					//nameless
 								new Foot(""), 			//nameless
 								charSig.toString());			//k-blades will exist, but only barely
 		}
 																//Blade and context algebra exist. Now find relevant signature part.		
 		Object[] pointor = pPScalar.getGenerators().toArray();	//Array of generators in pPScalar. pointor.length=rank.
-		byte[] refSignature = pA.getGP().nsignature();							//Recall that array index = generator.ord - 1
+		byte[] refSignature = pA.getGP().nsignature();			//Recall that array index = generator.ord - 1
 
 		StringBuffer charSig = new StringBuffer(pPScalar.rank());
 		IntStream	.range(0, pPScalar.rank())					//Determine index range from pPScalar.rank()
-					.forEach(i -> {												//Iterate through pointer on index 'i'.
+					.forEach(i -> {								//Iterate through pointer on index 'i'.
 						switch (refSignature[(byte) (((Generator) pointor[i]).ord - 1)]) {	//switch on nsignature's byte at a generator.ord - 1
-							case +1 -> charSig.append("+");				//pointer's generator sqaures to +1
-							case 0 	-> charSig.append("0");				//pointer's generator sqaures to 0
-							case -1 -> charSig.append("-");				//pointer's generator sqaures to -1
+							case +1 -> charSig.append("+");		//pointer's generator sqaures to +1
+							case 0 	-> charSig.append("0");		//pointer's generator sqaures to 0
+							case -1 -> charSig.append("-");		//pointer's generator sqaures to -1
 						}
-					});															//charSig has the relevant part of pA's signature
-		return new Algebra(	"SubAlgebraOf-"+pA.getAName(),						//This algebra will have the relevant signature but
-							pA.getFoot(),										//not use the same exact generators given by the
-							new String(charSig.toString()));					//input blade (pointor) whose maxgen was ignored.
+					});											//charSig has the relevant part of pA's signature
+		return new Algebra(	"SubAlgebraOf-"+pA.getAName(),		//This algebra will have the relevant signature but
+							pA.getFoot(),						//not use the same exact generators given by the
+							new String(charSig.toString()));	//input blade (pointor) whose maxgen was ignored.
 	}
 
 	/**

@@ -26,6 +26,7 @@ package org.interworldtransport.cladosF;
 
 /**
  * ProtoN is short for 'proto number'. 
+ * <br><br>
  * This is the parent class supporting the notion of a division field
  * from mathematics. Division fields are used as 'numbers' to scale blades 
  * in an algebra, but they are better known as scalars in the sense of 
