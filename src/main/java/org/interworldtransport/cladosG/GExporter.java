@@ -89,7 +89,7 @@ public class GExporter {
 		rB	.append("{\"blade\": {\"key\": ")
 			.append(blade.key())
 			.append(", \"bitKey\": \"0b");
-		int pad = blade.maxGen - Integer.toBinaryString(blade.bitKey()).length();
+		int pad = blade.maxGenerator() - Integer.toBinaryString(blade.bitKey()).length();
 		while (pad>0) {
 			rB.append("0");
 			pad--;
@@ -258,9 +258,7 @@ public class GExporter {
 		pG.getBasis().bladeStream().forEach(blade0 -> {
 			StringBuffer workThis0 = new StringBuffer("[");
 			pG.getBasis().bladeStream().forEach(blade1 -> {
-				int p = pG.getBasis().find(blade0) - 1;
-				int q = pG.getBasis().find(blade1) - 1;	
-				workThis0.append(pG.getResult(p, q)+",");
+				workThis0.append(pG.getResult(blade0.key(), blade1.key())+",");
 			});
 			workThis0.deleteCharAt(workThis0.length()-1);
 			workThis0.append("],");
@@ -309,7 +307,7 @@ public class GExporter {
 			.append(blade.key())
 			.append("\" bitKey=\"0b");
 
-		int pad = blade.maxGen - Integer.toBinaryString(blade.bitKey()).length();
+		int pad = blade.maxGenerator() - Integer.toBinaryString(blade.bitKey()).length();
 		while (pad>0) {
 			rB.append("0");
 			pad--;
@@ -344,7 +342,7 @@ public class GExporter {
 			.append(blade.key())
 			.append("\" bitKey=\"0b");
 
-		int pad = blade.maxGen - Integer.toBinaryString(blade.bitKey()).length();
+		int pad = blade.maxGenerator() - Integer.toBinaryString(blade.bitKey()).length();
 		while (pad>0) {
 			rB.append("0");
 			pad--;
@@ -511,7 +509,7 @@ public class GExporter {
 		pS.getBasis().bladeStream().forEach(blade -> {
 			rB	.append(indent+"\t\t")
 				.append("<Pair bitKey=\"0b");
-			int pad = blade.maxGen - Integer.toBinaryString(blade.bitKey()).length();
+			int pad = blade.maxGenerator() - Integer.toBinaryString(blade.bitKey()).length();
 			while (pad>0) {
 				rB.append("0");
 				pad--;

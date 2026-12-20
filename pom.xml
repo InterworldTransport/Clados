@@ -7,8 +7,8 @@
 	<url>https://github.com/InterworldTransport/Clados</url>
 
 	<groupId>org.interworldtransport.clados</groupId>
-	<artifactId>Clados</artifactId>
-	<version>2.0</version>
+	<artifactId>clados</artifactId>
+	<version>v2.0.0</version>
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

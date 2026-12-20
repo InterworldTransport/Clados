@@ -200,12 +200,12 @@ public final class BladeDuet implements Comparable<BladeDuet>{
 	 * There is a secondary use that does wind up calling here that involves blade complements. The complement methods rely on the 
 	 * simplify methods, so initialization of the bladeDuet is handled properly.
 	 */
-	private void setup() {																						//Only relevant when blades are multiplied
-		//assert (bladeLeft.maxGenerator() == bladeRight.maxGenerator());											//Don't simplify mismatched blades basically
+	private void setup() {															//Only relevant when blades are multiplied
+		//assert (bladeLeft.maxGenerator() == bladeRight.maxGenerator());			//Don't simplify mismatched blades basically
 		sign = (byte) (bladeLeft.sign() * bladeRight.sign());													
 		maxGen = Generator.get((byte) Math.max(bladeLeft.maxGenerator(), bladeRight.maxGenerator()));
 
-		bladeDuet = new ArrayList<Generator>(2*CladosConstant.MAXGRADE);
+		//bladeDuet = new ArrayList<Generator>(2*CladosConstant.MAXGRADE);
 		bladeLeft.generatorStream().forEachOrdered(g -> bladeDuet.add(g));
 		bladeRight.generatorStream().forEachOrdered(g -> bladeDuet.add(g));
 		bladeDuet.trimToSize();
