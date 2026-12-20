@@ -3,22 +3,51 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+
 	<modelVersion>4.0.0</modelVersion>
-	<url>https://github.com/InterworldTransport/Clados</url>
 
 	<groupId>org.interworldtransport.clados</groupId>
 	<artifactId>clados</artifactId>
 	<version>2.0.0</version>
+	<name>Clados</name>
+	<description>Java library for Clifford and geometric algebra computations</description>
+	<url>https://github.com/InterworldTransport/Clados</url>
+	<inceptionYear>1998</inceptionYear>
+
+	<licenses>
+  		<license>
+    		<name>GNU Affero General Public License v3.0</name>
+    		<url>https://www.gnu.org/licenses/agpl-3.0.html</url>
+    		<distribution>repo</distribution>
+  		</license>
+	</licenses>
+
+	<developers>
+  		<developer>
+    		<name>Alfred Differ</name>
+    		<email>adiffer@gmail.com</email>
+    		<organization>Interworld Transport</organization>
+    		<organizationUrl>https://github.com/InterworldTransport</organizationUrl>
+  		</developer>
+	</developers>
+
+	<scm>
+		<connection>scm:git:https://github.com/InterworldTransport/Clados.git</connection>
+		<developerConnection>scm:git:ssh://git@github.com/InterworldTransport/Clados.git</developerConnection>
+		<tag>HEAD</tag>
+		<url>https://github.com/InterworldTransport/Clados</url>
+	</scm>
+
+	<issueManagement>
+		<system>GitHub Issues</system>
+		<url>https://github.com/InterworldTransport/Clados/issues</url>
+	</issueManagement>
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<maven.compiler.release>21</maven.compiler.release>
 		<junit.jupiter.version>5.11.0</junit.jupiter.version>
-		<project.organization.name>Interworld Transport</project.organization.name>
-		<project.organization.url>http://interworldtransport.org</project.organization.url>
-		<project.license.name>GNU Affero General Public License v3.0</project.license.name>
-		<project.license.url>https://www.gnu.org/licenses/agpl-3.0.en.html</project.license.url>
-		<project.description>A Java library for Clifford Algebra computations</project.description>	
 	</properties>
 
 	<dependencies>
@@ -63,6 +92,35 @@
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-jar-plugin</artifactId>
 				<version>3.5.1</version>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-source-plugin</artifactId>
+				<version>3.3.1</version>
+				<executions>
+					<execution>
+					<id>attach-sources</id>
+					<goals>
+						<goal>jar-no-fork</goal>
+					</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-javadoc-plugin</artifactId>
+				<version>3.12.0</version>
+				<configuration>
+					<sourcepath>${project.basedir}/src/main/java</sourcepath>
+				</configuration>
+				<executions>
+					<execution>
+					<id>attach-javadocs</id>
+					<goals>
+						<goal>jar</goal>
+					</goals>
+					</execution>
+				</executions>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
@@ -144,7 +202,7 @@
 				<artifactId>maven-surefire-plugin</artifactId>
 				<version>3.6.1</version>
 				<configuration>
-					<argLine>--add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.invoke=ALL-UNNAMED -Djol.magicFieldOffset=true -Xmx20G ${argLine}</argLine>
+					<argLine>--add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.invoke=ALL-UNNAMED -Djol.magicFieldOffset=true ${argLine}</argLine>
 					<excludes>
 						<exclude>**/HeatStressTests.java</exclude>
 						<exclude>**/GeometryInfrastructureSizeReports.java</exclude>
