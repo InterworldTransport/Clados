@@ -10,6 +10,4 @@ module org.interworldtransport.clados {
 	exports org.interworldtransport.cladosFExceptions;
 	exports org.interworldtransport.cladosG;
 	exports org.interworldtransport.cladosGExceptions;
-
-	requires transitive java.base;
 }
